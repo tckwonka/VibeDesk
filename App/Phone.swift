@@ -211,7 +211,7 @@ final class PhoneController: UIViewController {
         if let a = c as? UIActivityViewController { a.completionWithItemsHandler = { [weak self] _, _, _, _ in DispatchQueue.main.async { self?.takeKeyboard() } } }
         if presentedViewController != nil { dismiss(animated: false) { [weak self] in self?.present(c, animated: true) } } else { present(c, animated: true) }
     }
-    /// Zeigt eine Webseite zum direkten Beruehren, etwa fuer Passwoerter, Passkeys und Datumsfelder.
+    /// Zeigt eine Webseite zum direkten Beruehren, etwa fuer Passwoerter und Datumsfelder.
     func showPage(_ w: WKWebView) {
         sink.resignFirstResponder()
         let box = UIView(); box.backgroundColor = .black

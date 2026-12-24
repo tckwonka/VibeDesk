@@ -2,15 +2,21 @@
 
 Bisher lief VibeDesk nur im Simulator und auf einem emulierten iPhone. Jede Zeile nennt, was passieren soll. Bitte aufschreiben, was abweicht.
 
-## Installieren
+## Installieren mit kostenloser Apple-ID
 
-1. Windows-PC mit iTunes und USB-Kabel: [iloader](https://github.com/nab138/iloader) öffnen und SideStore installieren. Die Apple-ID gibst du nur dort ein.
-2. Auf dem iPhone unter „VPN und Geräteverwaltung“ dem Profil vertrauen, unter „Datenschutz und Sicherheit“ den Entwicklermodus einschalten.
-3. LocalDevVPN einschalten, `VibeDesk.ipa` in SideStore öffnen und installieren.
+Stand 24.12.2026. Noch auf keinem echten iPhone ausprobiert.
 
-Schneller für einen ersten Versuch: in iloader statt SideStore gleich `VibeDesk.ipa` importieren und danach Schritt 2. Dann geht das Erneuern aber nur wieder am PC.
+1. Windows-PC: iTunes installieren, iPhone per USB-Kabel anschließen und dem Computer vertrauen.
+2. [iloader](https://github.com/nab138/iloader) öffnen, mit der Apple-ID anmelden und `VibeDesk.ipa` importieren. Die Apple-ID gibst du nur dort ein.
+3. Auf dem iPhone unter „VPN und Geräteverwaltung“ dem Profil vertrauen, unter „Datenschutz und Sicherheit“ den Entwicklermodus einschalten. Das iPhone startet dabei neu.
 
-Mit kostenloser Apple-ID alle 7 Tage in SideStore erneuern. JIT ist nicht nötig. Rückweg: App löschen. Damit sind auch ihre Dateien weg, vorher in „Dateien“ sichern.
+**Alle 7 Tage** Schritt 2 am PC wiederholen, ohne die App vorher zu löschen. Danach sollten Dateien und Fenster noch da sein (Prüfliste 17). Ist die Woche um, öffnet sich die App nicht mehr, bis du sie erneuerst.
+
+**Grenzen der kostenlosen Apple-ID:** höchstens drei selbst installierte Apps gleichzeitig und zehn App-Kennungen je Woche. JIT braucht VibeDesk nicht.
+
+**Erneuern ohne PC:** SideStore brauchte dafür LocalDevVPN. Apple hat diese App im Dezember 2026 aus dem App Store genommen. Wer sie schon hat, kann sie weiter verwenden. SideStore ab 0.7.0 soll auch mit WireGuard gehen, laut [Anleitung](https://www.techy.how/tutorials/sidestore-not-working-localdevvpn-removed-fix) aber nicht bei allen.
+
+Rückweg: App löschen. Damit sind auch ihre Dateien weg, vorher in „Dateien“ sichern.
 
 ## Prüfliste
 
@@ -32,3 +38,4 @@ Mit kostenloser Apple-ID alle 7 Tage in SideStore erneuern. JIT ist nicht nötig
 | 14 | „Schreiben“: Brief tippen, als PDF sichern, drucken. „Tabellen“: `=SUMME(A1:A3)`, eigene Excel-Datei öffnen | PDF sieht aus wie das Dokument, Druckfenster erscheint auf dem iPhone, Excel-Werte stimmen |
 | 15 | PDF öffnen, „Unterschreiben“ wählen, auf dem iPhone mit dem Finger zeichnen, auf dem Monitor ins PDF klicken, sichern | Unterschrift sitzt an der Stelle, auch nach dem erneuten Öffnen und in der iPhone-App „Dateien“ |
 | 16 | Flugmodus, App neu starten | alles außer Webseiten geht |
+| 17 | Nach einigen Tagen in iloader dieselbe `VibeDesk.ipa` noch einmal installieren, App vorher nicht löschen | Dateien, Fenster und Anmeldungen sind noch da |

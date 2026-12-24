@@ -29,7 +29,7 @@ Kein macOS und kein Nachbau davon. Andere iPhone-Apps kann iOS in den Fenstern n
 - **Zuletzt Kopiertes:** ⇧⌘V zeigt die letzten 15 Texte, die im Desktop kopiert wurden. Sie bleiben nur im Arbeitsspeicher.
 - **Webseite als App:** Browser-Menü, „Als App ins Dock“.
 - **Werbung:** Eine kleine eingebaute Liste sperrt bekannte Werbedienste, abschaltbar in den Einstellungen.
-- **Passwörter, Passkeys, Datumsfelder:** „Auf dem iPhone bedienen“ holt die Webseite zum direkten Berühren aufs iPhone.
+- **Passwörter, Datumsfelder:** „Auf dem iPhone bedienen“ holt die Webseite zum direkten Berühren aufs iPhone.
 - **Maus ohne Wirkung:** AssistiveTouch in den Bedienungshilfen einschalten.
 
 ## Aufbau
@@ -74,4 +74,5 @@ Installieren und auf dem iPhone prüfen: [GERAETETEST.md](GERAETETEST.md) · Mes
 - Schreiben: Kopf- und Fußzeilen, Fußnoten und Kommentare aus Word-Dateien fehlen. Seitenumbrüche sieht man erst im PDF.
 - Tabellen: keine Diagramme, Rahmenlinien, Pivot-Tabellen und Makros. Alte Formate `.doc` und `.xls` lassen sich nur ansehen.
 - ZIP: keine verschlüsselten Archive.
-- Mit kostenloser Apple-ID muss die App alle 7 Tage erneuert werden.
+- Mit kostenloser Apple-ID muss die App alle 7 Tage am PC erneuert werden, siehe [GERAETETEST.md](GERAETETEST.md).
+- Passkeys gehen im Browser nicht. Apple verlangt dafür eine eigene Freigabe für Browser. Auf der Anmeldeseite „andere Option“ wählen und Passwort oder Code nehmen.

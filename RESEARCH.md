@@ -66,3 +66,10 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Entscheidung: PDFKit liest, zeichnet und sichert. Die Ansicht ist selbst gebaut, weil `PDFView` Berührungen braucht und auf dem Monitor keine ankommen. Unterschrieben wird mit dem Finger auf dem iPhone, das Dokument bleibt dabei auf dem Monitor.
 - Die Unterschrift liegt nur in der App, verschlüsselt bei gesperrtem iPhone und ohne Backup.
 - Stand: Syntax geprüft und Umrechnung der Seitenkoordinaten unter Linux getestet. Übersetzt und bedient wurde es auf dem Mac noch nicht.
+
+## 24.12.2026 · Kostenlose Apple-ID auf iOS 27
+
+- Eigene Prüfung: Die App verlangt keine besonderen Berechtigungen von Apple (keine Entitlements-Datei, kein iCloud-Container, keine App-Gruppe, kein Push). Ordner aus iCloud und vom USB-Stick kommen über das Auswahlfenster von iOS. Auf einem echten Gerät ist das noch nicht bestätigt.
+- LocalDevVPN, bisher für SideStore nötig, ist laut [techy.how](https://www.techy.how/tutorials/sidestore-not-working-localdevvpn-removed-fix) und [pindrift.app](https://pindrift.app/guides/what-is-localdevvpn) seit etwa 9. oder 10. Dezember nicht mehr im App Store. Das Projekt selbst nennt [keinen Ersatz](https://github.com/jkcoxson/LocalDevVPN/issues/42).
+- Passkeys in einer WebView brauchen laut [Apple-Forum](https://developer.apple.com/forums/thread/837755) die Berechtigung `com.apple.developer.web-browser`. VibeDesk hat sie nicht.
+- Konsequenz: Die Anleitung installiert jetzt direkt mit iloader vom PC. Das Ziel „ohne PC“ ist mit kostenloser Apple-ID beim Erneuern nicht erreicht.
