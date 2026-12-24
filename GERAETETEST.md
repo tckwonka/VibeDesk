@@ -1,12 +1,14 @@
 # VibeDesk auf dem echten iPhone testen
 
-Bisher lief VibeDesk nur im Simulator. Jede Zeile nennt, was passieren soll. Bitte aufschreiben, was abweicht.
+Bisher lief VibeDesk nur im Simulator und auf einem emulierten iPhone. Jede Zeile nennt, was passieren soll. Bitte aufschreiben, was abweicht.
 
 ## Installieren
 
 1. Windows-PC mit iTunes und USB-Kabel: [iloader](https://github.com/nab138/iloader) öffnen und SideStore installieren. Die Apple-ID gibst du nur dort ein.
 2. Auf dem iPhone unter „VPN und Geräteverwaltung“ dem Profil vertrauen, unter „Datenschutz und Sicherheit“ den Entwicklermodus einschalten.
 3. LocalDevVPN einschalten, `VibeDesk.ipa` in SideStore öffnen und installieren.
+
+Schneller für einen ersten Versuch: in iloader statt SideStore gleich `VibeDesk.ipa` importieren und danach Schritt 2. Dann geht das Erneuern aber nur wieder am PC.
 
 Mit kostenloser Apple-ID alle 7 Tage in SideStore erneuern. JIT ist nicht nötig. Rückweg: App löschen. Damit sind auch ihre Dateien weg, vorher in „Dateien“ sichern.
 
