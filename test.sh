@@ -52,13 +52,17 @@ selftest monitor; shot monitor external; shot monitor-iphone internal
 WINDOWS=$(stand | sed 's/.*Fenster \([0-9]*\).*/\1/')
 # Wartet bis zu 30 s, dass die App den gewuenschten Bildschirm und alle Fenster meldet
 warte() { for _ in $(seq 15); do sleep 2; [[ "$(stand)" == *$1*"Fenster $WINDOWS "* ]] && return 0; done; return 1; }
-for i in 1 2 3 4 5; do
+# Der Simulator meldet der App nicht jedes Anstecken. Fuenf Wechsel muessen belegt sein, hoechstens zehn Versuche.
+OK=0; BAD=0
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  [ $((OK + BAD)) -ge 5 ] && break
   screen power off; warte iPhone; A=$(stand); shot "ab-$i" internal
   screen power on; screen geometry 1920x1080; T=$SECONDS; warte Monitor; T=$((SECONDS - T)); B=$(stand); shot "an-$i" external
-  if [[ "$A" == *iPhone*"Fenster $WINDOWS "* && "$B" == *Monitor*"Fenster $WINDOWS "* ]]; then echo "PASS Wechsel $i nach $T s$([ $T -gt 40 ] && echo ", der Runner stand zwischendurch")"
-  elif [[ "$B" == *"Bildschirme 1 "* ]]; then echo "BLOCKED Wechsel $i: Der Simulator meldet der App keinen Monitor"; RC=1 # liegt nicht an der App, ist aber kein Nachweis
-  else echo "FAIL Wechsel $i: $A / $B"; RC=1; fi
+  if [[ "$A" == *iPhone*"Fenster $WINDOWS "* && "$B" == *Monitor*"Fenster $WINDOWS "* ]]; then OK=$((OK + 1)); echo "PASS Wechsel $i nach $T s$([ $T -gt 40 ] && echo ", der Runner stand zwischendurch")"
+  elif [[ "$B" == *"Bildschirme 1 "* ]]; then echo "BLOCKED Wechsel $i: Der Simulator meldet der App keinen Monitor: $B" # liegt nicht an der App, ist aber kein Nachweis
+  else BAD=$((BAD + 1)); echo "FAIL Wechsel $i: $A / $B"; RC=1; fi
 done
+[ $OK -ge 5 ] || { echo "Nur $OK von 5 Wechseln belegt"; RC=1; }
 # Was zeigt der Monitor, wenn auf dem iPhone eine andere App vorn ist? Nur festhalten, nicht bewerten
 xcrun simctl launch "$UDID" com.apple.Preferences >/dev/null; sleep 5; shot wechsel-monitor external; shot wechsel-iphone internal
 xcrun simctl launch "$UDID" $ID >/dev/null; sleep 5; shot zurueck-monitor external

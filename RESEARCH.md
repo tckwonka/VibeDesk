@@ -80,3 +80,12 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Tabellen (samt PDF) und Entwürfe bestanden. „Schreiben“ scheiterte an einer falschen Erwartung im Test: Zwischen Absätzen liefert die Seite eine Leerzeile. Sichern und PDF sind damit noch ungeprüft.
 - Monitor: Nur 2 von 5 Wechseln belegt, sonst meldete der Simulator der App keinen Monitor (BLOCKED). Im vorigen Lauf waren es 5 von 5.
 - Offen: Im zweiten Durchgang begann der Download nie, und eine Seite lud nach 20 s noch. Im ersten Durchgang bestand beides, der Mac stand dabei aber bis zu 48 s. Ob das der Grund ist, ist nicht belegt. Die Wartezeiten sind jetzt länger. Kommt es wieder, liegt es an der App.
+
+## 24.12.2026 · Lauf mit Schreiben, Tabellen und PDF
+
+- Lauf [51634470802](https://github.com/tckwonka/VibeDesk/actions/runs/51634470802), Commit 5704d5a, iPhone 18 Pro iOS 27.2 im Simulator: Bedienung 34 von 34 ohne und 34 von 34 mit Monitor. IPA SHA-256 `62c42d76da3ae96514b991158e0fe39bead3cd777bc09493aead20b9aeb67013`. Der erste Anlauf brach ohne freien Mac ab.
+- Der Lauf endet trotzdem mit **failure**: Nur 2 von 5 Monitorwechseln sind belegt. In den anderen drei meldete der Simulator der App nur einen Bildschirm (BLOCKED).
+- PDF: Markierung, Text, Strich und Unterschrift stehen nach dem Sichern in der Datei. Formularfelder, Seiten ordnen und das Zeichnen mit dem Finger prüft der Test nicht.
+- Der hängende Download aus dem vorigen Lauf trat nicht wieder auf. Die Ursache bleibt offen.
+- Tempo mit Monitor: Zeiger Median 0,9 ms, Taste Median 7,2 ms.
+- Konsequenz: Der Test wiederholt ein nicht gemeldetes Anstecken jetzt, verlangt aber weiter fünf belegte Wechsel.
