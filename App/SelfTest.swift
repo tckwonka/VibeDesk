@@ -358,13 +358,13 @@ import PDFKit
             first.addAnnotation(name); first.addAnnotation(tick); guard blank.write(to: u) else { throw Miss(s: "Vorlage nicht gesichert") }
             FilesContent.open(u, in: d); guard let o = d.front as? PdfContent, let doc = o.document, let page = doc.page(at: 0) else { throw Miss(s: "PDF-Fenster fehlt") }
             await wait(0.6)
-            func field(_ n: String) -> PDFAnnotation? { page.annotations.first { $0.fieldName == n } }
+            let field: (String) -> PDFAnnotation? = { n in page.annotations.first { $0.fieldName == n } }
             for n in ["Name", "Ja"] {
                 guard let a = field(n), let r = o.view.place(a.bounds, on: page) else { throw Miss(s: "Feld \(n) fehlt") }
                 await click(o.view.convert(CGPoint(x: r.midX, y: r.midY), to: d)); if n == "Name" { type("Erika"); key("Enter"); await wait(0.1) }
             }
             try same(field("Name")?.widgetStringValue, "Erika", "Textfeld"); try same(field("Ja")?.buttonWidgetState == .onState, true, "Haken")
-            func menu(_ s: String) throws { guard let i = o.menus.flatMap(\.items).first(where: { $0.title == s }), i.isEnabled else { throw Miss(s: "Menü \(s)") }; i.action() }
+            let menu: (String) throws -> Void = { s in guard let i = o.menus.flatMap(\.items).first(where: { $0.title == s }), i.isEnabled else { throw Miss(s: "Menü \(s)") }; i.action() }
             try menu("Nach rechts drehen"); try same(page.rotation, 90, "Drehung"); try menu("Nach hinten schieben"); try same(doc.page(at: 1) === page, true, "Reihenfolge")
             try menu("Seite löschen"); try same(doc.pageCount, 1, "Seiten"); key("z", .command); try same(doc.pageCount, 2, "Rückgängig")
             key("s", .command); try await until("gesichert") { o.title == "Formular.pdf" }
