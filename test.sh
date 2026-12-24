@@ -54,8 +54,8 @@ WINDOWS=$(stand | sed 's/.*Fenster \([0-9]*\).*/\1/')
 warte() { for _ in $(seq 15); do sleep 2; [[ "$(stand)" == *$1*"Fenster $WINDOWS "* ]] && return 0; done; return 1; }
 for i in 1 2 3 4 5; do
   screen power off; warte iPhone; A=$(stand); shot "ab-$i" internal
-  screen power on; screen geometry 1920x1080; T=$SECONDS; warte Monitor; B=$(stand); shot "an-$i" external
-  if [[ "$A" == *iPhone*"Fenster $WINDOWS "* && "$B" == *Monitor*"Fenster $WINDOWS "* ]]; then echo "PASS Wechsel $i nach $((SECONDS - T)) s"
+  screen power on; screen geometry 1920x1080; T=$SECONDS; warte Monitor; T=$((SECONDS - T)); B=$(stand); shot "an-$i" external
+  if [[ "$A" == *iPhone*"Fenster $WINDOWS "* && "$B" == *Monitor*"Fenster $WINDOWS "* ]]; then echo "PASS Wechsel $i nach $T s$([ $T -gt 40 ] && echo ", der Runner stand zwischendurch")"
   elif [[ "$B" == *"Bildschirme 1 "* ]]; then echo "BLOCKED Wechsel $i: Der Simulator meldet der App keinen Monitor"; RC=1 # liegt nicht an der App, ist aber kein Nachweis
   else echo "FAIL Wechsel $i: $A / $B"; RC=1; fi
 done

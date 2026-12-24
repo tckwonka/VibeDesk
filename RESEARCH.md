@@ -48,4 +48,5 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - iPhone 17 Pro Max mit iOS 26.5: 30 von 30, kein Stillstand mehr beim Start, Mausrad richtig. Monitor dort nicht geprüft (braucht Xcode 27).
 - Tempo am Monitor: Zeiger Median 1,1 ms, Taste Median 5,8 ms, 95 % unter 10,5 ms.
 - IPA aus dem Job `xcode-27`: SHA-256 `3643fc3aba5c108066590c4b749b166bf444b860c7b3a257f7119f77616260d2`.
-- Offen: Start auf dem vphone, echtes iPhone, Google Docs und Office mit Anmeldung.
+- vphone (emuliertes iPhone), dieselbe IPA: Installation, Startansicht nach 15,9 s, nach 30 s noch im Vordergrund und Gegenprobe Home-Bildschirm PASS. Nicht geprüft: Bedienung, Browser, Monitor. Das vphone prüft die Signatur nicht wie ein echtes iPhone, die Installation über SideStore ist damit nicht belegt.
+- Offen: echtes iPhone, Google Docs und Office mit Anmeldung.
