@@ -43,9 +43,9 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// Was iOS fuer diesen Monitor anbietet, groesste zuerst
     var resolutions: [String] {
         var seen = Set<String>()
-        return (screen?.availableModes ?? []).sorted { $0.size.width * $0.size.height > $1.size.width * $1.size.height }.map(Self.name).filter { seen.insert($0).inserted }
+        return (screen?.availableModes ?? []).sorted { $0.size.width * $0.size.height > $1.size.width * $1.size.height }.map { Self.name($0) }.filter { seen.insert($0).inserted }
     }
-    var resolution: String { screen?.currentMode.map(Self.name) ?? "" }
+    var resolution: String { screen?.currentMode.map { Self.name($0) } ?? "" }
     func setResolution(_ n: String) {
         guard let screen, let m = n.isEmpty ? systemMode : screen.availableModes.first(where: { Self.name($0) == n }), screen.currentMode != m else { return }
         screen.currentMode = m
@@ -53,7 +53,7 @@ final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
         scene.screen.overscanCompensation = .none
-        screen = scene.screen; systemMode = scene.screen.currentMode
+        screen = scene.screen; systemMode = scene.screen.currentMode ?? scene.screen.preferredMode
         if !Prefs.resolution.isEmpty { setResolution(Prefs.resolution) } // vor dem Fenster, sonst flackert es
         let w = UIWindow(windowScene: scene), c = MonitorController()
         c.view = host; host.backgroundColor = .black

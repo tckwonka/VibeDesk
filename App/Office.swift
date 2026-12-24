@@ -226,7 +226,7 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
             r.setValue(page, forKey: "paperRect"); r.setValue(page.insetBy(dx: self.kind == .writer ? 70.9 : 34, dy: self.kind == .writer ? 70.9 : 34), forKey: "printableRect")
             let d = NSMutableData(); UIGraphicsBeginPDFContextToData(d, page, [kCGPDFContextTitle as String: self.url?.deletingPathExtension().lastPathComponent ?? "VibeDesk"])
             let n = r.numberOfPages; r.prepare(forDrawingPages: NSRange(location: 0, length: n))
-            for i in 0..<n { UIGraphicsBeginPDFPage(); r.drawPage(at: i, in: UIGraphicsGetPDFContextBounds()); Self.drawFrame(frame, page, i + 1, n) }
+            for i in 0..<n { UIGraphicsBeginPDFPage(); r.drawPage(at: i, in: UIGraphicsGetPDFContextBounds()); OfficeContent.drawFrame(frame, page, i + 1, n) }
             UIGraphicsEndPDFContext(); done(n > 0 ? d as Data : nil)
         }
         if kind == .writer { call("Office.frame()") { r in render(false, (try? r.get()) as? [String: [String]] ?? [:]) }; return }
@@ -239,9 +239,9 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
     /// Kopf- und Fusszeile sitzen wie in der Word-Datei 1,25 cm vom Rand.
     private static func drawFrame(_ frame: [String: [String]], _ page: CGRect, _ number: Int, _ count: Int) {
         for (k, parts) in frame { for (i, p) in parts.enumerated() where !p.isEmpty && i < 3 {
-            let s = NSMutableParagraphStyle(); s.alignment = [.left, .center, .right][i]; s.lineBreakMode = .byTruncatingTail
+            let s = NSMutableParagraphStyle(); s.alignment = i == 0 ? .left : i == 1 ? .center : .right; s.lineBreakMode = .byTruncatingTail
             let t = p.replacingOccurrences(of: "[Seiten]", with: "\(count)").replacingOccurrences(of: "[Seite]", with: "\(number)")
-            (t as NSString).draw(in: CGRect(x: 70.9, y: k == "head" ? 35.4 : page.height - 47, width: page.width - 141.8, height: 13), withAttributes: [.font: UIFont(name: "Arial", size: 9) ?? .systemFont(ofSize: 9), .paragraphStyle: s, .foregroundColor: UIColor.black])
+            (t as NSString).draw(in: CGRect(x: 70.9, y: k == "head" ? 35.4 : page.height - 47, width: page.width - 141.8, height: 13), withAttributes: [.font: UIFont(name: "Arial", size: 9) ?? UIFont.systemFont(ofSize: 9), .paragraphStyle: s, .foregroundColor: UIColor.black])
         } }
     }
     private func exportPDF() {
