@@ -104,6 +104,11 @@ import PDFKit
         guard let o = d.front as? OfficeContent else { throw Miss(s: "Fenster fehlt") }
         try await until("Programm bereit", 30) { o.isReady }; await wait(0.3); return o
     }
+    private static func spot(_ s: String, _ o: PdfContent) throws -> CGRect {
+        let v = o.view
+        guard let x = o.document?.findString(s, withOptions: []).first, let p = x.pages.first, let r = v.place(x.bounds(for: p), on: p) else { throw Miss(s: "\(s) nicht gefunden") }
+        return v.convert(r, to: d)
+    }
     private static func ask(_ o: OfficeContent, _ s: String) async -> String { (try? await o.web.webView.callAsyncJavaScript("return String(\(s))", arguments: [:], in: nil, contentWorld: .page) as? String) ?? "nichts" }
 
     private static func visit(_ list: String) async {
@@ -320,10 +325,9 @@ import PDFKit
                 for t in ["Mietvertrag Seite eins", "Anhang Seite zwei"] { c.beginPage(); (t as NSString).draw(at: CGPoint(x: 80, y: 90), withAttributes: [.font: UIFont.systemFont(ofSize: 20)]) }
             }
             FilesContent.open(u, in: d)
-            guard let o = d.front as? PdfContent, let doc = o.document, let page = doc.page(at: 0) else { throw Miss(s: "PDF-Fenster fehlt") }
+            guard let o = d.front as? PdfContent, let page = o.document?.page(at: 0) else { throw Miss(s: "PDF-Fenster fehlt") }
             await wait(0.6); let v = o.view
-            func spot(_ s: String) throws -> CGRect { guard let x = doc.findString(s, withOptions: []).first, let p = x.pages.first, let r = v.place(x.bounds(for: p), on: p) else { throw Miss(s: "\(s) nicht gefunden") }; return v.convert(r, to: d) }
-            let word = try spot("Mietvertrag"); await click(CGPoint(x: word.midX, y: word.midY), times: 2); try same(v.selection?.string, "Mietvertrag", "Doppelklick")
+            let word = try spot("Mietvertrag", o); await click(CGPoint(x: word.midX, y: word.midY), times: 2); try same(v.selection?.string, "Mietvertrag", "Doppelklick")
             key("c", .command); try same(UIPasteboard.general.string, "Mietvertrag", "Kopie"); v.selection = nil
             await drag(CGPoint(x: word.minX + 1, y: word.midY), CGPoint(x: word.maxX - 1, y: word.midY)); if v.selection?.string?.contains("ietvertra") != true { throw Miss(s: "Ziehen markiert \(v.selection?.string ?? "nichts")") }
             try await clickNamed("Text markieren"); try same(page.annotations.count, 1, "Markierung"); key("z", .command); try same(page.annotations.count, 0, "Rückgängig"); key("z", [.command, .shift])

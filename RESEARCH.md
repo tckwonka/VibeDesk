@@ -65,7 +65,7 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Anlass: Formulare ausfüllen und Verträge unterschreiben gehört zu dem, wofür man sonst einen PC sucht.
 - Entscheidung: PDFKit liest, zeichnet und sichert. Die Ansicht ist selbst gebaut, weil `PDFView` Berührungen braucht und auf dem Monitor keine ankommen. Unterschrieben wird mit dem Finger auf dem iPhone, das Dokument bleibt dabei auf dem Monitor.
 - Die Unterschrift liegt nur in der App, verschlüsselt bei gesperrtem iPhone und ohne Backup.
-- Stand: Syntax geprüft und Umrechnung der Seitenkoordinaten unter Linux getestet. Übersetzt und bedient wurde es auf dem Mac noch nicht.
+- Stand: Die Umrechnung der Seitenkoordinaten ist unter Linux getestet. Die App samt PDF-Programm lässt sich für das iPhone übersetzen (Lauf [51632329452](https://github.com/tckwonka/VibeDesk/actions/runs/51632329452)). Der Lauf endete trotzdem mit failure, weil der Selbsttest nicht übersetzte. Bedient wurde das Programm noch nicht.
 
 ## 24.12.2026 · Kostenlose Apple-ID auf iOS 27
 
