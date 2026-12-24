@@ -1,9 +1,20 @@
 #!/usr/bin/env python3
 """Prueft die IPA von VibeDesk: eine App, Geraeteplattform, arm64, Bundle-ID, Bruecke enthalten."""
-import argparse, hashlib, json, os, plistlib, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
-import zipfile
-from check_ipa import macho
+import argparse, hashlib, json, os, plistlib, struct, zipfile
+
+
+def macho(data):
+    magic, cpu, _, ftype, ncmds = struct.unpack_from("<IiiII", data)
+    assert magic == 0xFEEDFACF, "kein duennes 64-Bit-Mach-O"
+    off, platform, signed = 32, None, False
+    for _ in range(ncmds):
+        cmd, size = struct.unpack_from("<II", data, off)
+        if cmd == 0x32:
+            platform = struct.unpack_from("<I", data, off + 8)[0]
+        signed |= cmd == 0x1D
+        off += size
+    return {"cpu": cpu, "platform": platform, "signature_blob": signed}
+
 
 p = argparse.ArgumentParser(); p.add_argument("ipa"); p.add_argument("--out"); a = p.parse_args()
 z = zipfile.ZipFile(a.ipa)

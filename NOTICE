@@ -1,0 +1,7 @@
+VibeDesk
+
+Copyright 2026 die Mitwirkenden an VibeDesk. Apache License 2.0, siehe LICENSE.
+
+Die App enthaelt nur eigenen Code und Frameworks von Apple. Kein Code aus XeOS oder DeskMode.
+Nur fuer Tests, nicht in der App: Playwright (Apache-2.0) und die Web-Editoren aus WebTests/editors/package.json,
+die npm beim Testen laedt.

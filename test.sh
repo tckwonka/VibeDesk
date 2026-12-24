@@ -1,6 +1,6 @@
 #!/bin/bash
 # Baut VibeDesk, prueft es im iPhone-Simulator mit und ohne Monitor und verpackt danach die IPA.
-# Aufruf: desk/test.sh <ausgabeordner>
+# Aufruf: ./test.sh <ausgabeordner>
 set -uo pipefail
 mkdir -p "$1"; OUT=$(cd "$1" && pwd); cd "$(dirname "$0")"; DD="$OUT/../dd"; RC=0
 command -v xcodegen >/dev/null || brew install -q xcodegen

@@ -2,6 +2,8 @@
 
 Ein eigener Desktop als normale iPhone-App. Mit einem Monitor an USB-C zeigt der Monitor Fenster, Browser, Editor und Dateien, das iPhone ist Trackpad und Tastatur. Ohne Monitor läuft derselbe Desktop auf dem iPhone. Alles läuft direkt auf dem iPhone, ohne Emulation, JIT, Server oder zweiten Rechner.
 
+Frei und kostenlos, [Apache License 2.0](LICENSE). Ab iOS 17, der Monitor ist nur mit iOS 27 geprüft. Bisher nur im Simulator geprüft, noch auf keinem echten iPhone.
+
 Kein macOS und kein Nachbau davon. Andere iPhone-Apps kann iOS in den Fenstern nicht zeigen.
 
 ## Bedienung
@@ -42,17 +44,17 @@ Kein macOS und kein Nachbau davon. Andere iPhone-Apps kann iOS in den Fenstern n
 
 **Warum so:** iOS nimmt auf dem Monitor keine Eingaben an und gibt dort keinen Tastaturfokus. Darum gibt es genau einen Weg für Eingaben: Maus, Trackpad und Berührung werden zu `PointerEvent`, Tasten zu `KeyStroke`, und der Desktop verteilt sie. Schreibmarke und Markierung zeichnet die App selbst.
 
-**Neues Programm:** eine Unterklasse von `DeskContent` und ein Eintrag in `DeskApp`. So lässt sich später auch PureDarwin als Fenster einbinden.
+**Neues Programm:** eine Unterklasse von `DeskContent` und ein Eintrag in `DeskApp`. So lässt sich später auch [PureDarwin](https://github.com/tckwonka/Vibe-IOSX) als Fenster einbinden.
 
-Installieren und auf dem iPhone prüfen: [GERAETETEST.md](GERAETETEST.md)
+Installieren und auf dem iPhone prüfen: [GERAETETEST.md](GERAETETEST.md) · Messungen und Quellen: [RESEARCH.md](RESEARCH.md)
 
 ## Bauen und testen
 
 | Zweck | Befehl |
 |---|---|
-| Rechenkern | `swift test --package-path desk/Core`, ohne Swift: `docker run --rm -v "$PWD/desk/Core:/s" -w /s swift:6.2-noble swift test` |
-| Bedienung von Webseiten | `node desk/WebTests/test.js` (braucht Playwright), `BROWSER=webkit` nimmt WebKit |
-| Web-Editoren (Quill, CodeMirror, ProseMirror, Lexical, Monaco) | in `desk/WebTests/editors`: `npm install --ignore-scripts && npm run build && npm test` |
+| Rechenkern | `swift test --package-path Core`, ohne Swift: `docker run --rm -v "$PWD/Core:/s" -w /s swift:6.2-noble swift test` |
+| Bedienung von Webseiten | `node WebTests/test.js` (braucht Playwright), `BROWSER=webkit` nimmt WebKit |
+| Web-Editoren (Quill, CodeMirror, ProseMirror, Lexical, Monaco) | in `WebTests/editors`: `npm install --ignore-scripts && npm run build && npm test` |
 | IPA und Simulator | GitHub Actions „VibeDesk bauen und testen“, startet beim Hochladen von selbst |
 
 ## Grenzen

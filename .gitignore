@@ -1,2 +1,8 @@
 VibeDesk.xcodeproj/
 Generated-Info.plist
+*.ipa
+*.p12
+*.mobileprovision
+*.mobiledevicepairing
+__pycache__/
+/reports/
