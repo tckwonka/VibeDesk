@@ -182,6 +182,7 @@ final class Desk: NSObject {
         phone.show(c); hintAtPhone()
     }
     func printOut(_ d: Data, name: String) { phone?.printOut(d, name: name); hintAtPhone() }
+    func askSignature(_ done: @escaping (Signature?) -> Void) { phone?.show(SignatureController(done)); hintAtPhone() }
     private func hintAtPhone() { if hasMonitor { desktop.say("Weiter geht es auf dem iPhone.") } }
     private var pickerDone: (([URL]) -> Void)?
     func importFiles(to dir: URL) {

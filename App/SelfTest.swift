@@ -127,6 +127,17 @@ import PDFKit
             for r in [["Posten", "Betrag"], ["Miete", "850,50 €"], ["Strom", "72"], ["Summe", "=SUMME(B2:B3)"]] { type(r[0]); key("Tab"); type(r[1]); key("Enter"); key("ArrowLeft") }
             await wait(1); log("SEITE 10 Tabellen"); await wait(12)
         }
+        let u = FileStore.documents.appendingPathComponent("Probe.pdf")
+        try? UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).writePDF(to: u) { c in
+            c.beginPage(); ("Mietvertrag" as NSString).draw(at: CGPoint(x: 70, y: 70), withAttributes: [.font: UIFont.boldSystemFont(ofSize: 24)])
+            ("Die Wohnung wird zum 1. Februar übergeben.\nOrt, Datum, Unterschrift:" as NSString).draw(at: CGPoint(x: 70, y: 120), withAttributes: [.font: UIFont.systemFont(ofSize: 14)])
+        }
+        FilesContent.open(u, in: d)
+        if let o = d.front as? PdfContent, let p = o.document?.page(at: 0) {
+            await wait(1); if let s = o.document?.findString("1. Februar", withOptions: []).first { o.highlight(s) }
+            o.addInk([(0..<40).map { CGPoint(x: 250 + CGFloat($0) * 3, y: 640 + 18 * sin(CGFloat($0) / 2.5)) }], on: p, width: 1.6)
+            await wait(1); log("SEITE 11 PDF"); await wait(12)
+        }
         log("FERTIG")
     }
     private static func all() async {
@@ -302,6 +313,30 @@ import PDFKit
             d.open(.writer, payload: ["draft": "probe"]); let q = try await office(nil); try same(await ask(q, "doc.innerText.trim()"), "ungesichert")
             for w in d.stack.windows where w.app == "writer" { d.raise(w.id); d.requestClose(w.id); await wait(0.1); guard let b = find("Verwerfen") else { throw Miss(s: "Knopf Verwerfen fehlt") }; await click(b.convert(CGPoint(x: b.bounds.midX, y: b.bounds.midY), to: d)); await wait(0.2) }
             try same(d.stack.windows.contains { $0.app == "writer" }, false, "Fenster offen")
+        }
+        await check("PDF: suchen, markieren, beschriften, unterschreiben, sichern") {
+            let u = FileStore.documents.appendingPathComponent("Vertrag.pdf"), box = CGRect(x: 0, y: 0, width: 595, height: 842)
+            try UIGraphicsPDFRenderer(bounds: box).writePDF(to: u) { c in
+                for t in ["Mietvertrag Seite eins", "Anhang Seite zwei"] { c.beginPage(); (t as NSString).draw(at: CGPoint(x: 80, y: 90), withAttributes: [.font: UIFont.systemFont(ofSize: 20)]) }
+            }
+            FilesContent.open(u, in: d)
+            guard let o = d.front as? PdfContent, let doc = o.document, let page = doc.page(at: 0) else { throw Miss(s: "PDF-Fenster fehlt") }
+            await wait(0.6); let v = o.view
+            func spot(_ s: String) throws -> CGRect { guard let x = doc.findString(s, withOptions: []).first, let p = x.pages.first, let r = v.place(x.bounds(for: p), on: p) else { throw Miss(s: "\(s) nicht gefunden") }; return v.convert(r, to: d) }
+            let word = try spot("Mietvertrag"); await click(CGPoint(x: word.midX, y: word.midY), times: 2); try same(v.selection?.string, "Mietvertrag", "Doppelklick")
+            key("c", .command); try same(UIPasteboard.general.string, "Mietvertrag", "Kopie"); v.selection = nil
+            await drag(CGPoint(x: word.minX + 1, y: word.midY), CGPoint(x: word.maxX - 1, y: word.midY)); if v.selection?.string?.contains("ietvertra") != true { throw Miss(s: "Ziehen markiert \(v.selection?.string ?? "nichts")") }
+            try await clickNamed("Text markieren"); try same(page.annotations.count, 1, "Markierung"); key("z", .command); try same(page.annotations.count, 0, "Rückgängig"); key("z", [.command, .shift])
+            try await clickNamed("Text einfügen"); await click(CGPoint(x: word.minX + 60, y: word.midY + 80)); type("Berlin"); key("Enter"); try same(page.annotations.last?.contents, "Berlin", "Text")
+            try await clickNamed("Stift"); await drag(CGPoint(x: word.minX, y: word.midY + 140), CGPoint(x: word.minX + 90, y: word.midY + 170)); try same(page.annotations.count, 3, "Strich"); key("Escape")
+            let had = Signature.load(); Signature(raw: [[CGPoint(x: 0, y: 0), CGPoint(x: 40, y: 30), CGPoint(x: 80, y: 0), CGPoint(x: 120, y: 30)]])?.save(); defer { if let had { had.save() } else { Signature.remove() } }
+            try await clickNamed("Unterschreiben"); await click(CGPoint(x: word.minX + 150, y: word.midY + 240)); try same(page.annotations.count, 4, "Unterschrift")
+            key("Escape"); key("f", .command); type("zwei"); key("Enter"); try same(v.selection?.string, "zwei", "Suche"); try same(v.currentPage, 1, "Seite"); key("Escape")
+            key("s", .command); try await until("gesichert") { o.title == "Vertrag.pdf" }
+            guard let again = PDFDocument(url: u), let p = again.page(at: 0) else { throw Miss(s: "gesichertes PDF nicht lesbar") }
+            log("INFO PDF-Anmerkungen " + p.annotations.map { "\($0.type ?? "?") \(Int($0.bounds.minX)),\(Int($0.bounds.minY)) \(Int($0.bounds.width))x\(Int($0.bounds.height))" }.joined(separator: " | "))
+            for t in ["Highlight", "FreeText", "Ink"] where !p.annotations.contains(where: { $0.type?.contains(t) == true }) { throw Miss(s: "\(t) fehlt in der Datei") }
+            try same(again.pageCount, 2, "Seiten"); d.requestClose(o.windowID); if d.hasDialog { throw Miss(s: "fragt trotz Sichern") }
         }
         await check("Notizen: schreiben, automatisch gesichert") {
             d.open(.notes); key("n", .command); type("Einkauf"); key("Enter"); type("Milch"); await wait(1.2)

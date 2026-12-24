@@ -21,6 +21,7 @@ Kein macOS und kein Nachbau davon. Andere iPhone-Apps kann iOS in den Fenstern n
 
 - **Schreiben:** Briefe und Berichte mit Überschriften, Listen, Tabellen und Bildern. Öffnet und sichert Word-Dateien (`.docx`), auch als PDF, und druckt über AirPrint.
 - **Tabellen:** rund 100 Funktionen auf Deutsch, Ausfüllen, Sortieren, mehrere Blätter. Öffnet und sichert Excel-Dateien (`.xlsx`) und CSV.
+- **PDF:** lesen, durchsuchen, Text markieren, beschriften, Formulare ausfüllen, mit dem Finger auf dem iPhone unterschreiben, Seiten drehen, löschen und anhängen.
 - **Dateien aus Word und Excel:** Vor dem Überschreiben fragt VibeDesk nach und bietet eine Kopie an, denn besondere Formate gehen verloren. Rechtsklick, „Nur ansehen“ zeigt das Original.
 - **Text:** Kopieren gilt für das ganze iPhone, in beide Richtungen.
 - **Dateien:** „Vom iPhone holen“ und „An iPhone-App senden“ in „Dateien“. Aus anderen Apps über „Teilen“, VibeDesk. Der Ordner „Dokumente“ erscheint auch in der iPhone-App „Dateien“. Ordner aus iCloud Drive oder von einem USB-Stick lassen sich einbinden.
@@ -42,6 +43,7 @@ Kein macOS und kein Nachbau davon. Andere iPhone-Apps kann iOS in den Fenstern n
 | `Web/sheet.*`, `formula.js`, `xlsx.js` | Tabelle, Rechenkern, Excel und CSV |
 | `Web/office.js` | ZIP, XML und Verbindung zur App für beide |
 | `App/Office.swift` | Fenster dafür: Sichern, Entwürfe, PDF, Drucken |
+| `App/Pdf.swift` | PDF ansehen und bearbeiten, Unterschrift |
 | `App/Desk.swift` | Monitor, iPhone, Eingaben, Austausch |
 | `App/DesktopView.swift`, `WindowView.swift` | Desktop, Dock, Menüs, Zeiger, Fenster |
 | `App/WebSurface.swift`, `Browser.swift` | Webseiten bedienen, Tabs, Downloads |

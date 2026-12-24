@@ -178,4 +178,20 @@ final class DeskCoreTests: XCTestCase {
         let old = #"{"windows":[{"id":"\#(UUID().uuidString)","app":"x","frame":[[0,0],[400,300]],"minimized":false,"payload":{}}]}"#
         XCTAssertEqual(try JSONDecoder().decode(WindowStack.self, from: Data(old.utf8)).front?.app, "x")
     }
+
+    func testPDFSeiteUndBild() {
+        let box = CGRect(x: 10, y: 20, width: 200, height: 300)
+        for r in [0, 90, 180, 270, -90] {
+            let m = PageMap(box: box, rotation: r, scale: 1.5), p = CGPoint(x: 60, y: 250), v = m.toView(p), back = m.toPage(v)
+            XCTAssertEqual(back.x, p.x, accuracy: 0.001); XCTAssertEqual(back.y, p.y, accuracy: 0.001)
+            XCTAssertTrue(CGRect(origin: .zero, size: m.size).contains(v))
+        }
+        // Die obere linke Ecke der Seite liegt nach einer Vierteldrehung oben rechts
+        let corner = CGPoint(x: 10, y: 320)
+        XCTAssertEqual(PageMap(box: box, rotation: 0, scale: 1).toView(corner), CGPoint(x: 0, y: 0))
+        XCTAssertEqual(PageMap(box: box, rotation: 90, scale: 1).toView(corner), CGPoint(x: 300, y: 0))
+        XCTAssertEqual(PageMap(box: box, rotation: 180, scale: 1).toView(corner), CGPoint(x: 200, y: 300))
+        XCTAssertEqual(PageMap(box: box, rotation: 270, scale: 1).toView(corner), CGPoint(x: 0, y: 200))
+        XCTAssertEqual(PageMap(box: box, rotation: 90, scale: 2).toView(CGRect(x: 10, y: 20, width: 10, height: 30)), CGRect(x: 0, y: 0, width: 60, height: 20))
+    }
 }

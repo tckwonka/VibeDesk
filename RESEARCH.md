@@ -59,3 +59,10 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Tempo in WebKit unter Linux: 100.000 Zellen rechnen 264 ms, zeichnen 4 ms, sichern 215 ms, öffnen 866 ms. Dokument mit 3.000 Absätzen sichern 222 ms, öffnen 210 ms. Auf dem iPhone nachmessen.
 - Konsequenz: Dateien aus anderen Programmen überschreibt VibeDesk erst nach Rückfrage, denn nicht alles darin bleibt erhalten.
 - Mac-Läufe starten nur noch von Hand. Im ersten Lauf dieses Repositorys ([51608722196](https://github.com/tckwonka/VibeDesk/actions/runs/51608722196)) hatte GitHub zweimal 15 Minuten lang keinen Mac frei. Ein Fehler im Code war es nicht.
+
+## 24.12.2026 · PDF bearbeiten
+
+- Anlass: Formulare ausfüllen und Verträge unterschreiben gehört zu dem, wofür man sonst einen PC sucht.
+- Entscheidung: PDFKit liest, zeichnet und sichert. Die Ansicht ist selbst gebaut, weil `PDFView` Berührungen braucht und auf dem Monitor keine ankommen. Unterschrieben wird mit dem Finger auf dem iPhone, das Dokument bleibt dabei auf dem Monitor.
+- Die Unterschrift liegt nur in der App, verschlüsselt bei gesperrtem iPhone und ohne Backup.
+- Stand: Syntax geprüft und Umrechnung der Seitenkoordinaten unter Linux getestet. Übersetzt und bedient wurde es auf dem Mac noch nicht.

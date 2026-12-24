@@ -4,12 +4,12 @@ import UniformTypeIdentifiers
 
 /// Alle Programme. Ein weiteres braucht nur einen Eintrag hier und eine Unterklasse von `DeskContent`.
 enum DeskApp: String {
-    case browser, files, writer, sheet, editor, notes, calculator, viewer, settings, webapp
+    case browser, files, writer, sheet, editor, notes, calculator, pdf, viewer, settings, webapp
 
     static let dock: [DeskApp] = [.browser, .files, .writer, .sheet, .editor, .notes, .calculator, .settings]
 
-    var name: String { ["browser": "Browser", "files": "Dateien", "writer": "Schreiben", "sheet": "Tabellen", "editor": "Texte", "notes": "Notizen", "calculator": "Rechner", "webapp": "Web-App", "viewer": "Vorschau", "settings": "Einstellungen"][rawValue]! }
-    var symbol: String { ["browser": "globe", "files": "folder.fill", "writer": "doc.richtext.fill", "sheet": "tablecells.fill", "editor": "doc.text.fill", "notes": "note.text", "calculator": "plus.forwardslash.minus", "webapp": "app.badge", "viewer": "eye.fill", "settings": "gearshape.fill"][rawValue]! }
+    var name: String { ["browser": "Browser", "files": "Dateien", "writer": "Schreiben", "sheet": "Tabellen", "editor": "Texte", "notes": "Notizen", "calculator": "Rechner", "webapp": "Web-App", "pdf": "PDF", "viewer": "Vorschau", "settings": "Einstellungen"][rawValue]! }
+    var symbol: String { ["browser": "globe", "files": "folder.fill", "writer": "doc.richtext.fill", "sheet": "tablecells.fill", "editor": "doc.text.fill", "notes": "note.text", "calculator": "plus.forwardslash.minus", "webapp": "app.badge", "pdf": "doc.viewfinder.fill", "viewer": "eye.fill", "settings": "gearshape.fill"][rawValue]! }
     var size: CGSize {
         switch self {
         case .browser, .webapp: return CGSize(width: 1180, height: 760)
@@ -19,6 +19,7 @@ enum DeskApp: String {
         case .calculator: return CGSize(width: 330, height: 460)
         case .files: return CGSize(width: 860, height: 540)
         case .editor: return CGSize(width: 760, height: 620)
+        case .pdf: return CGSize(width: 960, height: 800)
         case .viewer: return CGSize(width: 900, height: 720)
         case .settings: return CGSize(width: 560, height: 600)
         }
@@ -32,6 +33,7 @@ enum DeskApp: String {
         case .calculator: return CalculatorContent()
         case .files: return FilesContent(payload)
         case .editor: return EditorContent(payload)
+        case .pdf: return PdfContent(payload)
         case .viewer: return ViewerContent(payload)
         case .settings: return SettingsContent()
         }

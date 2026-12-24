@@ -229,7 +229,8 @@ final class FilesContent: DeskContent {
         guard let x = items[safe: i] else { return }
         if x.isFolder { go(x.url) } else if pick != nil { choose() } else if isTrash { desktop?.say("Erst aus dem Papierkorb zurücklegen.") } else if x.url.pathExtension.lowercased() == "zip" { unpack(x.url) } else { Self.open(x.url, in: desktop) }
     }
-    static func open(_ u: URL, in d: DesktopView?) { d?.open(OfficeContent.opens(u) ?? (FileStore.isText(u) ? .editor : .viewer), payload: ["path": FileStore.store(u)]) }
+    static func program(for u: URL) -> DeskApp { u.pathExtension.lowercased() == "pdf" ? .pdf : OfficeContent.opens(u) ?? (FileStore.isText(u) ? .editor : .viewer) }
+    static func open(_ u: URL, in d: DesktopView?) { d?.open(program(for: u), payload: ["path": FileStore.store(u)]) }
     private func choose() {
         let u = selection.filter { s in !(items.first { $0.url == s }?.isFolder ?? true) }
         guard !u.isEmpty else { return }

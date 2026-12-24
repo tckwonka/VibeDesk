@@ -30,4 +30,5 @@ Mit kostenloser Apple-ID alle 7 Tage in SideStore erneuern. JIT ist nicht nötig
 | 12 | Video abspielen, Vollbild, iPhone sperren | Vollbild füllt den Monitor, Ton läuft weiter |
 | 13 | 30 Minuten Browser, Dateien und Editor | keine Abstürze, iPhone höchstens handwarm, Akku notieren |
 | 14 | „Schreiben“: Brief tippen, als PDF sichern, drucken. „Tabellen“: `=SUMME(A1:A3)`, eigene Excel-Datei öffnen | PDF sieht aus wie das Dokument, Druckfenster erscheint auf dem iPhone, Excel-Werte stimmen |
-| 15 | Flugmodus, App neu starten | alles außer Webseiten geht |
+| 15 | PDF öffnen, „Unterschreiben“ wählen, auf dem iPhone mit dem Finger zeichnen, auf dem Monitor ins PDF klicken, sichern | Unterschrift sitzt an der Stelle, auch nach dem erneuten Öffnen und in der iPhone-App „Dateien“ |
+| 16 | Flugmodus, App neu starten | alles außer Webseiten geht |

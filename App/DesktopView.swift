@@ -443,7 +443,7 @@ final class DesktopView: UIView {
     /// Ohne Monitor: Zieht ein Finger hier, oder scrollt er?
     func dragsAtTouch(_ p: CGPoint) -> Bool {
         let t = target(at: p)
-        return t is WindowView || t is DeskButton || t is SliderView
+        return t is WindowView || t is DeskButton || t is SliderView || (t as? PdfPages)?.takesDrag == true
     }
 
     // MARK: Tasten
