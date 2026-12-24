@@ -63,7 +63,7 @@ final class PdfPages: UIScrollView, PointerTarget {
         let want = Set(frames.indices.filter { frames[$0].intersects(near) })
         for (i, v) in tiles where !want.contains(i) { v.removeFromSuperview(); tiles[i] = nil; sharp.remove(i) }
         for i in want {
-            let v = tiles[i] ?? { let v = UIImageView(); v.backgroundColor = .white; v.layer.borderWidth = 0.5; v.layer.borderColor = UIColor(white: 0.5, alpha: 0.5).cgColor; insertSubview(v, belowSubview: marks); tiles[i] = v; return v }()
+            let v: UIImageView = tiles[i] ?? { () -> UIImageView in let v = UIImageView(); v.backgroundColor = .white; v.layer.borderWidth = 0.5; v.layer.borderColor = UIColor(white: 0.5, alpha: 0.5).cgColor; insertSubview(v, belowSubview: marks); tiles[i] = v; return v }()
             v.frame = frames[i]
         }
         if !want.isSubset(of: sharp), timer == nil {

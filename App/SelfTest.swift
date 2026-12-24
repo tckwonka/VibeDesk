@@ -245,7 +245,7 @@ import PDFKit
         }
         await check("Web: Download landet in Downloads") {
             let u = FileStore.downloads.appendingPathComponent("probe.txt"); try? FileManager.default.removeItem(at: u)
-            _ = await js("location.assign('\(base)download')"); try await until("Datei", 10, { Downloads.shared.state + ", Seite " + (web.url?.path ?? "-") }) { (try? String(contentsOf: u, encoding: .utf8)) == "Probe\n" }
+            _ = await js("location.assign('\(base)download')"); try await until("Datei", 40, { Downloads.shared.state + ", Seite " + (web.url?.path ?? "-") }) { (try? String(contentsOf: u, encoding: .utf8)) == "Probe\n" }
         }
         await check("Dateien: Ordner, umbenennen, kopieren, Papierkorb, zurücklegen") {
             let doc = FileStore.documents, fm = FileManager.default
@@ -282,7 +282,7 @@ import PDFKit
         await check("Schreiben: tippen, fett, sichern, wieder öffnen, PDF") {
             let u = FileStore.documents.appendingPathComponent("Brief.docx"), o = try await office(.writer)
             type("Grüße äöü"); key("Enter"); key("b", .command); type("fett"); key("b", .command); try await until("Seite antwortet") { o.web.isIdle }
-            try same(await ask(o, "doc.innerText.trimEnd()"), "Grüße äöü\nfett", "Text"); key("s", .command)
+            try same(await ask(o, "doc.innerText.trimEnd().replace(/\\n+/g, '\\n')"), "Grüße äöü\nfett", "Text"); key("s", .command)
             guard d.hasDialog else { throw Miss(s: "kein Dialog zum Sichern") }
             key("a", .command); type("Brief"); key("Enter"); try await until("Datei") { FileManager.default.fileExists(atPath: u.path) }
             try await until("gesichert") { o.title == "Brief.docx" }; d.requestClose(d.stack.front!.id); if d.hasDialog { throw Miss(s: "fragt trotz Sichern") }
@@ -372,7 +372,7 @@ import PDFKit
         await check("Sitzung: sichern und wiederherstellen") {
             let n = d.stack.windows.count, data = d.save(); d.closeAll(); try same(d.stack.windows.count, 0)
             d.restore(data); try same(d.stack.windows.count, n)
-            try await until("Browser lädt wieder", 20, { "\(d.stack.windows.map(\.app)) \(web.url?.path ?? "ohne Adresse") lädt \(web.isLoading)" }) { !web.isLoading && web.url != nil }
+            try await until("Browser lädt wieder", 60, { "\(d.stack.windows.map(\.app)) \(web.url?.path ?? "ohne Adresse") lädt \(web.isLoading)" }) { !web.isLoading && web.url != nil }
         }
         await speed()
         log("FERTIG")

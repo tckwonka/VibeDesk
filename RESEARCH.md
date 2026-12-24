@@ -73,3 +73,10 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - LocalDevVPN, bisher für SideStore nötig, ist laut [techy.how](https://www.techy.how/tutorials/sidestore-not-working-localdevvpn-removed-fix) und [pindrift.app](https://pindrift.app/guides/what-is-localdevvpn) seit etwa 9. oder 10. Dezember nicht mehr im App Store. Das Projekt selbst nennt [keinen Ersatz](https://github.com/jkcoxson/LocalDevVPN/issues/42).
 - Passkeys in einer WebView brauchen laut [Apple-Forum](https://developer.apple.com/forums/thread/837755) die Berechtigung `com.apple.developer.web-browser`. VibeDesk hat sie nicht.
 - Konsequenz: Die Anleitung installiert jetzt direkt mit iloader vom PC. Das Ziel „ohne PC“ ist mit kostenloser Apple-ID beim Erneuern nicht erreicht.
+
+## 24.12.2026 · Erster Mac-Lauf im eigenen Repository
+
+- Lauf [51624408348](https://github.com/tckwonka/VibeDesk/actions/runs/51624408348), Commit 6d9ec4e, iPhone 18 Pro iOS 27.2 im Simulator, Ergebnis **failure**. Ohne Monitor 32 von 33, danach 30 von 33.
+- Tabellen (samt PDF) und Entwürfe bestanden. „Schreiben“ scheiterte an einer falschen Erwartung im Test: Zwischen Absätzen liefert die Seite eine Leerzeile. Sichern und PDF sind damit noch ungeprüft.
+- Monitor: Nur 2 von 5 Wechseln belegt, sonst meldete der Simulator der App keinen Monitor (BLOCKED). Im vorigen Lauf waren es 5 von 5.
+- Offen: Im zweiten Durchgang begann der Download nie, und eine Seite lud nach 20 s noch. Im ersten Durchgang bestand beides, der Mac stand dabei aber bis zu 48 s. Ob das der Grund ist, ist nicht belegt. Die Wartezeiten sind jetzt länger. Kommt es wieder, liegt es an der App.
