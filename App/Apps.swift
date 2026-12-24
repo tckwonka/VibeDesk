@@ -269,7 +269,7 @@ final class SettingsContent: DeskContent {
         let w = bounds.width - 44, h = stack.systemLayoutSizeFitting(CGSize(width: w, height: 0), withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
         stack.frame = CGRect(x: 22, y: 18, width: w, height: h); scroll.contentSize = CGSize(width: bounds.width, height: h + 40)
     }
-    private func rebuild() { stack.arrangedSubviews.forEach { $0.removeFromSuperview() }; setNeedsLayout() }
+    func rebuild() { stack.arrangedSubviews.forEach { $0.removeFromSuperview() }; setNeedsLayout() }
     private func head(_ s: String) {
         let l = UILabel(); l.text = s; l.font = Theme.font(15, .semibold); l.textColor = Theme.text
         if let last = stack.arrangedSubviews.last { stack.setCustomSpacing(22, after: last) }
@@ -293,6 +293,11 @@ final class SettingsContent: DeskContent {
         row("Hintergrund", choice(Theme.wallpapers.map(\.name), Prefs.wallpaper) { Prefs.wallpaper = $0 })
         let sizes = [1, 1.25, 1.5, 2]
         row("Größe am Monitor", choice(["100 %", "125 %", "150 %", "200 %"], sizes.firstIndex(of: Prefs.scale) ?? 0) { Prefs.scale = sizes[$0]; Desk.shared.layoutHost() })
+        if let m = Desk.shared.monitor {
+            let all = Array(m.resolutions.prefix(4)), nice = { (s: String) in s.replacingOccurrences(of: "x", with: " × ") }
+            if all.count > 1 { row("Auflösung am Monitor", choice(["Automatisch"] + all.map(nice), (all.firstIndex(of: Prefs.resolution) ?? -1) + 1) { Desk.shared.tryResolution($0 == 0 ? "" : all[$0 - 1]) }) }
+            if !m.resolution.isEmpty { note("Der Monitor zeigt gerade \(nice(m.resolution)) Bildpunkte. Wird alles zu klein, stell die Größe höher.") }
+        }
         head("Maus und Trackpad")
         let s = SliderView(Prefs.speed, in: 0.5...3); s.onChange = { v, _ in Prefs.speed = v }
         row("Zeigertempo", [s])

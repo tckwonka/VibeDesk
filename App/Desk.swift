@@ -38,9 +38,23 @@ final class PhoneSceneDelegate: UIResponder, UIWindowSceneDelegate {
 final class MonitorSceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     let host = UIView()
+    private var screen: UIScreen?, systemMode: UIScreenMode?
+    static func name(_ m: UIScreenMode) -> String { "\(Int(m.size.width))x\(Int(m.size.height))" }
+    /// Was iOS fuer diesen Monitor anbietet, groesste zuerst
+    var resolutions: [String] {
+        var seen = Set<String>()
+        return (screen?.availableModes ?? []).sorted { $0.size.width * $0.size.height > $1.size.width * $1.size.height }.map(Self.name).filter { seen.insert($0).inserted }
+    }
+    var resolution: String { screen?.currentMode.map(Self.name) ?? "" }
+    func setResolution(_ n: String) {
+        guard let screen, let m = n.isEmpty ? systemMode : screen.availableModes.first(where: { Self.name($0) == n }), screen.currentMode != m else { return }
+        screen.currentMode = m
+    }
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let scene = scene as? UIWindowScene else { return }
         scene.screen.overscanCompensation = .none
+        screen = scene.screen; systemMode = scene.screen.currentMode
+        if !Prefs.resolution.isEmpty { setResolution(Prefs.resolution) } // vor dem Fenster, sonst flackert es
         let w = UIWindow(windowScene: scene), c = MonitorController()
         c.view = host; host.backgroundColor = .black
         c.onLayout = { Desk.shared.layoutHost() }
@@ -98,6 +112,19 @@ final class Desk: NSObject {
         UIApplication.shared.isIdleTimerDisabled = hasMonitor // sonst sperrt sich das iPhone und der Monitor wird dunkel
         endLending()
         phone?.modeChanged(); layoutHost(); save()
+    }
+    var monitor: MonitorSceneDelegate? { monitors.last }
+    private var resolutionTry = 0
+    /// Gilt erst dauerhaft, wenn man das neue Bild bestaetigt. Bleibt der Monitor schwarz, kommt das alte nach 15 s zurueck.
+    func tryResolution(_ n: String) {
+        guard let m = monitor, n != Prefs.resolution else { return }
+        let old = Prefs.resolution; resolutionTry += 1; let now = resolutionTry
+        m.setResolution(n)
+        desktop.ask("Neue Auflösung behalten?", "Ohne Antwort gilt nach 15 Sekunden wieder die alte.", buttons: ["Zurück", "Behalten"]) { [weak self, weak m] i, _ in
+            let kept = i == 1; self?.resolutionTry += 1; m?.setResolution(kept ? n : old); if kept { Prefs.resolution = n }
+            self?.desktop.contents(SettingsContent.self).forEach { $0.rebuild() }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self, weak m] in if self?.resolutionTry == now { m?.setResolution(old) } }
     }
     /// Haengt den Desktop in den richtigen Bildschirm und passt die Groesse an.
     func layoutHost() {

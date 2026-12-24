@@ -98,3 +98,10 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Im schmalen Fenster ragte die A4-Seite heraus. Jetzt läuft der Text in Fensterbreite um, Datei und PDF bleiben A4.
 - Eigener Test, lokal: Schreiben 14 von 14 in WebKit, 15 von 15 in Chromium. Tabellen und Browser-Steuerung unverändert bestanden.
 - Neu im Selbsttest, auf dem Mac noch nicht gelaufen: PDF-Formular, Seiten ordnen, Unterschrift mit dem Finger.
+
+## 24.12.2026 · Rahmenlinien, Diagramme, Auflösung am Monitor
+
+- Tabellen: Rahmenlinien und vier Diagrammarten, auch beim Drucken und in Excel-Dateien. Eigener Code (`Web/charts.js`), keine fremde Bibliothek.
+- Eigener Test, lokal: `WebTests/sheet.js` in Chromium und WebKit bestanden. openpyxl und LibreOffice öffnen die gesicherte Datei mit allen vier Diagrammen. Microsoft Excel ist nicht geprüft.
+- 4K: iOS nennt mit [`UIScreen.availableModes`](https://developer.apple.com/documentation/uikit/uiscreen/availablemodes) die Auflösungen eines Monitors. Die App bietet sie jetzt in den Einstellungen an, Vorgabe bleibt die Wahl von iOS. Laut [MacRumors](https://www.macrumors.com/2023/09/13/all-iphone-15-models-support-displayport/) geben iPhones mit USB-C bis zu 4K aus. Ob iOS der App 4K anbietet, ist nicht gemessen.
+- YouTube in 4K: Welche Qualität YouTube in einer WebView auf dem iPhone anbietet, ließ sich nicht belegen. Konsequenz: eigener Punkt im Gerätetest.

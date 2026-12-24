@@ -137,6 +137,7 @@ import PDFKit
         }
         if (try? await office(.sheet)) != nil {
             for r in [["Posten", "Betrag"], ["Miete", "850,50 €"], ["Strom", "72"], ["Summe", "=SUMME(B2:B3)"]] { type(r[0]); key("Tab"); type(r[1]); key("Enter"); key("ArrowLeft") }
+            if let o = d.front as? OfficeContent { await wait(0.5); key("ArrowUp"); await wait(0.3); _ = await ask(o, "Office.act('chart', 'bar')") }
             await wait(1); log("SEITE 10 Tabellen"); await wait(12)
         }
         let u = FileStore.documents.appendingPathComponent("Probe.pdf")
@@ -312,8 +313,9 @@ import PDFKit
             for s in ["2,50 €", "4", "=SUMME(A1:A2)"] { type(s); key("Enter") }
             try await until("Seite antwortet") { o.web.isIdle }; try same(await ask(o, "Office.peek('A3')"), "6,50 €", "Summe")
             key("ArrowUp"); key("c", .command); try await until("Seite antwortet") { o.web.isIdle }; await wait(0.2); try same(UIPasteboard.general.string, "6,50 €", "Kopie")
+            _ = await ask(o, "Office.act('chart', 'bar')"); _ = await ask(o, "Office.act('border', 'all')"); try same(await ask(o, "sh.charts.length"), "1", "Diagramm")
             key("s", .command); key("a", .command); type("Kasse"); key("Enter"); try await until("gesichert") { o.title == "Kasse.xlsx" }; d.requestClose(d.stack.front!.id)
-            FilesContent.open(u, in: d); let p = try await office(nil); try same(await ask(p, "Office.peek('A3')"), "6,50 €", "nach dem Öffnen")
+            FilesContent.open(u, in: d); let p = try await office(nil); try same(await ask(p, "Office.peek('A3')"), "6,50 €", "nach dem Öffnen"); try same(await ask(p, "sh.charts[0].type + sh.get(2, 0).s.bm"), "bar1", "Diagramm und Rahmen nach dem Öffnen")
             let data: Data? = await withCheckedContinuation { c in p.pdf { c.resume(returning: $0) } }
             let t = data.flatMap { PDFDocument(data: $0) }?.string ?? ""; if !t.contains("6,50") { throw Miss(s: "PDF: \(t.prefix(80))") }
             d.requestClose(d.stack.front!.id)

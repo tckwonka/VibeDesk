@@ -39,3 +39,4 @@ Rückweg: App löschen. Damit sind auch ihre Dateien weg, vorher in „Dateien�
 | 15 | PDF öffnen, „Unterschreiben“ wählen, auf dem iPhone mit dem Finger zeichnen, auf dem Monitor ins PDF klicken, sichern | Unterschrift sitzt an der Stelle, auch nach dem erneuten Öffnen und in der iPhone-App „Dateien“ |
 | 16 | Flugmodus, App neu starten | alles außer Webseiten geht |
 | 17 | Nach einigen Tagen in iloader dieselbe `VibeDesk.ipa` noch einmal installieren, App vorher nicht löschen | Dateien, Fenster und Anmeldungen sind noch da |
+| 18 | 4K-Monitor: „Einstellungen“ öffnen, „Auflösung am Monitor“ ablesen und die größte wählen. Danach ein 4K-Video auf YouTube öffnen, Qualität und „Statistiken für Interessierte“ ansehen | Angezeigte Bildpunkte, größte angebotene Videoqualität und verworfene Bilder notieren. Ob 4K geht, ist offen |

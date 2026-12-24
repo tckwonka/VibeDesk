@@ -43,6 +43,8 @@ enum Prefs {
     static var speed: Double { get { d.object(forKey: "speed") as? Double ?? 1.4 } set { d.set(newValue, forKey: "speed") } }
     static var naturalScroll: Bool { get { d.object(forKey: "natural") as? Bool ?? true } set { d.set(newValue, forKey: "natural") } }
     static var scale: Double { get { d.object(forKey: "scale") as? Double ?? 1 } set { d.set(newValue, forKey: "scale") } }
+    /// Aufloesung am Monitor wie "3840x2160", leer: iOS entscheidet
+    static var resolution: String { get { d.string(forKey: "resolution") ?? "" } set { d.set(newValue, forKey: "resolution") } }
     static var wallpaper: Int { get { min(max(0, d.integer(forKey: "wallpaper")), Theme.wallpapers.count - 1) } set { d.set(newValue, forKey: "wallpaper") } }
     /// 0 wie das iPhone, 1 hell, 2 dunkel
     static var style: Int { get { d.integer(forKey: "style") } set { d.set(newValue, forKey: "style") } }

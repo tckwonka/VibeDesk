@@ -25,7 +25,7 @@ info = plistlib.loads(z.read(root + "Info.plist"))
 exe = macho(z.read(root + info["CFBundleExecutable"]))
 assert info["CFBundleIdentifier"] == "io.github.vibeiosx.desk", info["CFBundleIdentifier"]
 assert info["CFBundleSupportedPlatforms"] == ["iPhoneOS"] and exe["cpu"] == 0x0100000C and exe["platform"] == 2, f"falsche Plattform {exe}"
-assert {root + n for n in ("bridge.js", "page.js", "office.js", "office.css", "writer.html", "writer.js", "docx.js", "sheet.html", "sheet.js", "formula.js", "xlsx.js")} <= set(z.namelist()), "Browser-Bruecke fehlt"
+assert {root + n for n in ("bridge.js", "page.js", "office.js", "office.css", "writer.html", "writer.js", "docx.js", "sheet.html", "sheet.js", "formula.js", "charts.js", "xlsx.js")} <= set(z.namelist()), "Browser-Bruecke fehlt"
 r = {"bundle_id": info["CFBundleIdentifier"], "version": info["CFBundleShortVersionString"], "min_ios": info["MinimumOSVersion"], "sdk": info.get("DTSDKName"), **exe,
      "sha256": hashlib.sha256(open(a.ipa, "rb").read()).hexdigest(), "size": os.path.getsize(a.ipa), "project_sha": os.environ.get("GITHUB_SHA"), "run_id": os.environ.get("GITHUB_RUN_ID")}
 print(json.dumps(r, indent=2))

@@ -4,8 +4,8 @@
 #area { flex: 1; position: relative; overflow: hidden; background: var(--cell); } #grid { position: absolute; inset: 0; } #view { position: absolute; inset: 0; overflow: auto; } #size { width: 1px; height: 1px; }
 #cell { position: absolute; left: -9000px; top: 0; border: 2px solid var(--accent); background: var(--cell); color: var(--text); font: 13px Arial, sans-serif; padding: 2px 3px; margin: 0; resize: none; outline: none; overflow: hidden; border-radius: 0; line-height: 17px; }
 #tabs { display: flex; gap: 2px; padding: 3px 8px; background: var(--bar); border-top: 1px solid var(--line); overflow-x: auto; user-select: none; -webkit-user-select: none; } #tabs button { font: inherit; font-size: 12px; color: inherit; background: none; border: 0; border-radius: 6px; height: 24px; padding: 0 12px; white-space: nowrap; } #tabs button.on { background: var(--on); font-weight: 600; } #tabs span { flex: 1; text-align: right; color: var(--dim); font-size: 12px; align-self: center; white-space: nowrap; }
-#print { display: none; }
-@media print { html, body { display: block; height: auto; overflow: visible; background: #fff; color: #000; } #bar, #line, #area, #tabs { display: none !important; } #print { display: table; border-collapse: collapse; font: 11px Arial, sans-serif; zoom: .9375; } #print td { border: 1px solid #bbb; padding: 2px 5px; vertical-align: top; } #print tr { break-inside: avoid; } }
+#print, #figures { display: none; }
+@media print { html, body { display: block; height: auto; overflow: visible; background: #fff; color: #000; } #bar, #line, #area, #tabs { display: none !important; } #print { display: table; border-collapse: collapse; font: 11px Arial, sans-serif; zoom: .9375; } #print td { border: 1px solid #bbb; padding: 2px 5px; vertical-align: top; } #print tr { break-inside: avoid; } #figures { display: block; zoom: .9375; } #figures img { display: block; margin: 14px 0; max-width: 100%; break-inside: avoid; } }
 </style></head><body>
 <div id="bar">
  <button data-do="undo" data-i="undo" title="Rückgängig"></button><button data-do="redo" data-i="redo" title="Wiederholen"></button><i class="sep"></i>
@@ -16,10 +16,12 @@
  <button data-do="more" data-i="more" title="Mehr Nachkommastellen"></button><button data-do="less" data-i="less" title="Weniger Nachkommastellen"></button><i class="sep"></i>
  <button data-do="sum" data-i="sum" title="Summe"></button>
  <span class="has"><button data-do="pop" data-i="table" title="Zeilen und Spalten"></button><div class="pop"><button data-do="insRow">Zeile darüber einfügen</button><button data-do="insCol">Spalte links einfügen</button><button data-do="delRow">Zeilen löschen</button><button data-do="delCol">Spalten löschen</button><button data-do="merge">Zellen verbinden oder trennen</button><button data-do="freeze">Bis hier fixieren oder lösen</button></div></span>
+ <span class="has"><button data-do="pop" data-i="border" title="Rahmenlinien"></button><div class="pop"><button data-do="border" data-v="all">Alle Linien</button><button data-do="border" data-v="outer">Rahmen außen</button><button data-do="border" data-v="top">Linie oben</button><button data-do="border" data-v="bottom">Linie unten</button><button data-do="border" data-v="thick">Dicke Linie unten</button><button data-do="border" data-v="">Keine Linien</button></div></span>
+ <span class="has"><button data-do="pop" data-i="chart" title="Diagramm"></button><div class="pop"><button data-do="chart" data-v="bar">Säulen</button><button data-do="chart" data-v="hbar">Balken</button><button data-do="chart" data-v="line">Linien</button><button data-do="chart" data-v="pie">Kreis</button><button data-do="chartTitle">Titel ändern</button><button data-do="chartDelete">Diagramm löschen</button></div></span>
  <span class="has"><button data-do="pop" data-i="sort" title="Sortieren"></button><div class="pop"><button data-do="sort" data-v="1">Aufsteigend nach dieser Spalte</button><button data-do="sort" data-v="-1">Absteigend nach dieser Spalte</button></div></span>
  <button data-do="find" data-i="search" title="Suchen"></button>
 </div>
 <div id="line"><span id="name">A1</span><input id="fx" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
 <div id="area"><canvas id="grid"></canvas><div id="view"><div id="size"></div></div><textarea id="cell" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
-<div id="tabs"></div><table id="print"></table>
-<script src="office.js"></script><script src="formula.js"></script><script src="xlsx.js"></script><script src="sheet.js"></script></body></html>
+<div id="tabs"></div><table id="print"></table><div id="figures"></div>
+<script src="office.js"></script><script src="formula.js"></script><script src="charts.js"></script><script src="xlsx.js"></script><script src="sheet.js"></script></body></html>

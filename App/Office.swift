@@ -105,6 +105,7 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
         case "image": pickImage()
         case "link": desktop?.ask("Link", "Leer lassen, um einen Link zu entfernen.", field: "https://", buttons: ["Abbrechen", "Einfügen"]) { [weak self] i, s in if i == 1 { self?.call("Office.link(s)", ["s": s == "https://" ? "" : s]) } }
         case "find": desktop?.ask("In der Tabelle suchen", field: text, buttons: ["Abbrechen", "Suchen"]) { [weak self] i, s in if i == 1 { self?.call("Office.find(s)", ["s": s]) } }
+        case "chart": desktop?.ask("Titel des Diagramms", field: text, buttons: ["Abbrechen", "Übernehmen"]) { [weak self] i, s in if i == 1 { self?.call("Office.chartTitle(s)", ["s": s]) } }
         case "rename": desktop?.ask("Blatt umbenennen", field: text, buttons: ["Abbrechen", "Umbenennen"]) { [weak self] i, s in if i == 1 { self?.call("Office.rename(s)", ["s": s]) } }
         default: break
         }
