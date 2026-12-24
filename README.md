@@ -55,7 +55,7 @@ Installieren und auf dem iPhone prüfen: [GERAETETEST.md](GERAETETEST.md) · Mes
 | Rechenkern | `swift test --package-path Core`, ohne Swift: `docker run --rm -v "$PWD/Core:/s" -w /s swift:6.2-noble swift test` |
 | Bedienung von Webseiten | `node WebTests/test.js` (braucht Playwright), `BROWSER=webkit` nimmt WebKit |
 | Web-Editoren (Quill, CodeMirror, ProseMirror, Lexical, Monaco) | in `WebTests/editors`: `npm install --ignore-scripts && npm run build && npm test` |
-| IPA und Simulator | GitHub Actions „VibeDesk bauen und testen“, startet beim Hochladen von selbst |
+| IPA und Simulator | GitHub Actions „VibeDesk bauen und testen“, von Hand starten. Beim Hochladen läuft nur der Rechenkern |
 
 ## Grenzen
 

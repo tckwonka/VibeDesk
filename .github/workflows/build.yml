@@ -1,10 +1,13 @@
 name: VibeDesk bauen und testen
-# Nur kostenlose Standard-Runner. Startet beim Hochladen von Aenderungen und von Hand.
+# Nur kostenlose Standard-Runner. Beim Hochladen laeuft nur der Rechenkern unter Linux. App, Simulator und IPA
+# starten von Hand: Oft ist kein Mac frei, dann bricht GitHub nach 15 Minuten ab und verschickt eine Fehlermail.
 on:
   workflow_dispatch:
+    inputs:
+      mac: {description: "Mac", type: choice, options: [xcode-27, macos-26], default: xcode-27}
   push: {branches: ["claude/**", main], paths-ignore: ["**/*.md", LICENSE, NOTICE]}
 permissions: {contents: read}
-concurrency: {group: "desk-${{ github.ref }}", cancel-in-progress: true}
+concurrency: {group: "desk-${{ github.ref }}-${{ github.event_name }}", cancel-in-progress: true}
 jobs:
   kern:
     runs-on: ubuntu-24.04
@@ -14,10 +17,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - run: swift test --package-path Core
-  # xcode-27 ist massgeblich, aber oft lange belegt. macos-26 meldet Fehler meist frueher.
+  # xcode-27 ist massgeblich. macos-26 prueft iOS 26 ohne Monitor.
   app:
-    strategy: {fail-fast: false, matrix: {mac: [xcode-27, macos-26]}}
-    runs-on: ${{ matrix.mac }}
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,4 +28,4 @@ jobs:
       - run: xcodebuild -version; ./test.sh "$RUNNER_TEMP/out"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
-        with: {name: "VibeDesk-${{ matrix.mac }}-${{ github.sha }}-${{ github.run_id }}", path: "${{ runner.temp }}/out/", retention-days: 14}
+        with: {name: "VibeDesk-${{ inputs.mac }}-${{ github.sha }}-${{ github.run_id }}", path: "${{ runner.temp }}/out/", retention-days: 14}
