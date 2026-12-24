@@ -105,3 +105,9 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Eigener Test, lokal: `WebTests/sheet.js` in Chromium und WebKit bestanden. openpyxl und LibreOffice öffnen die gesicherte Datei mit allen vier Diagrammen. Microsoft Excel ist nicht geprüft.
 - 4K: iOS nennt mit [`UIScreen.availableModes`](https://developer.apple.com/documentation/uikit/uiscreen/availablemodes) die Auflösungen eines Monitors. Die App bietet sie jetzt in den Einstellungen an, Vorgabe bleibt die Wahl von iOS. Laut [MacRumors](https://www.macrumors.com/2023/09/13/all-iphone-15-models-support-displayport/) geben iPhones mit USB-C bis zu 4K aus. Ob iOS der App 4K anbietet, ist nicht gemessen.
 - YouTube in 4K: Welche Qualität YouTube in einer WebView auf dem iPhone anbietet, ließ sich nicht belegen. Konsequenz: eigener Punkt im Gerätetest.
+
+## 24.12.2026 · Kopf- und Fußzeile in Schreiben
+
+- Eine Zeile mit drei Teilen (links, Mitte, rechts), dazu `[Seite]` und `[Seiten]`. In Word-Dateien stehen dafür echte Felder. Strg+Enter setzt einen Seitenumbruch.
+- Eigener Test, lokal: 15 von 15 in Chromium und in WebKit. LibreOffice zeigt „1/2“ und „2/2“ auf den richtigen Seiten. Eine mit python-docx erzeugte Datei mit Seitenzahlfeld wird gelesen. Microsoft Word ist nicht geprüft.
+- Das PDF der App zeichnet die Zeilen selbst. Der Selbsttest dafür ist auf dem Mac noch nicht gelaufen.

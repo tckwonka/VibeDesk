@@ -295,7 +295,7 @@ import PDFKit
         await check("Schreiben: tippen, fett, sichern, wieder öffnen, PDF") {
             let u = FileStore.documents.appendingPathComponent("Brief.docx"), o = try await office(.writer)
             type("Grüße äöü"); key("Enter"); key("b", .command); type("fett"); key("b", .command); try await until("Seite antwortet") { o.web.isIdle }
-            try same(await ask(o, "doc.innerText.trimEnd().replace(/\\n+/g, '\\n')"), "Grüße äöü\nfett", "Text"); key("s", .command)
+            try same(await ask(o, "doc.innerText.trimEnd().replace(/\\n+/g, '\\n')"), "Grüße äöü\nfett", "Text"); _ = await ask(o, "Office.act('pageNumber')"); key("s", .command)
             guard d.hasDialog else { throw Miss(s: "kein Dialog zum Sichern") }
             key("a", .command); type("Brief"); key("Enter"); try await until("Datei") { FileManager.default.fileExists(atPath: u.path) }
             try await until("gesichert") { o.title == "Brief.docx" }; d.requestClose(d.stack.front!.id); if d.hasDialog { throw Miss(s: "fragt trotz Sichern") }
@@ -305,7 +305,7 @@ import PDFKit
             guard let data, let pdf = PDFDocument(data: data), let page = pdf.page(at: 0) else { throw Miss(s: "kein PDF") }
             let t = page.string ?? "", size = page.selection(for: NSRange(location: 0, length: 5))?.bounds(for: page) ?? .zero
             log("INFO PDF \(pdf.pageCount) Seite, Seitenbreite \(Int(page.bounds(for: .mediaBox).width)), Anfang bei \(Int(size.minX)), Breite von Grüße \(Int(size.width))")
-            if !t.contains("Grüße äöü") || pdf.pageCount != 1 { throw Miss(s: "PDF mit \(pdf.pageCount) Seiten: \(t.prefix(80))") }
+            if !t.contains("Grüße äöü") || !t.contains("Seite 1 von 1") || pdf.pageCount != 1 { throw Miss(s: "PDF mit \(pdf.pageCount) Seiten: \(t.prefix(80))") }
             d.requestClose(d.stack.front!.id)
         }
         await check("Tabellen: Formel, sichern, wieder öffnen, PDF") {

@@ -30,7 +30,15 @@ function editTable(change) {
   if (now) { delete now.dataset.neu; const row = now.rows[Math.min(spot[0], now.rows.length - 1)]; caretIn(row.cells[Math.max(0, Math.min(spot[1], row.cells.length - 1))]); }
 }
 const emptyCell = (like) => { const c = document.createElement('td'); c.innerHTML = '<br>'; if (like && like.style.backgroundColor) c.style.backgroundColor = like.style.backgroundColor; return c; };
+// Kopf- und Fusszeile: je drei Teile links, Mitte, rechts. [Seite] und [Seiten] werden beim Drucken zu Zahlen.
+const EMPTY = ['', '', ''], frame = { head: EMPTY, foot: EMPTY };
+function setFrame(k, parts) { frame[k] = parts; $(k).replaceChildren(...parts.map((p) => { const s = document.createElement('span'); s.textContent = p; return s; })); }
+const frameText = (k) => { const [a, b, c] = frame[k], one = k === 'head' ? a : b; return [a, b, c].filter(Boolean).length <= 1 && one ? one : a || b || c ? [a, b, c].join(' | ') : ''; };
+function frameFrom(k, s) { const p = s.split('|').map((x) => x.replace(/\s+/g, ' ').trim()); return p.length === 1 ? (k === 'head' ? [p[0], '', ''] : ['', p[0], '']) : [p[0], p[1], p.slice(2).join(' ').trim()]; }
+for (const k of ['head', 'foot']) $(k).addEventListener('click', () => actions[k]());
 const actions = {
+  head: () => Office.post({ ask: 'head', text: frameText('head') }), foot: () => Office.post({ ask: 'foot', text: frameText('foot') }),
+  pageNumber() { const has = frame.foot.some((p) => p.includes('[Seite')) || frame.head.some((p) => p.includes('[Seite')); if (has) { for (const k of ['head', 'foot']) setFrame(k, frame[k].map((p) => p.includes('[Seite') ? '' : p)); } else { const i = [1, 2, 0].find((i) => !frame.foot[i]) ?? 1, f = [...frame.foot]; f[i] = f[i] ? f[i] + ' [Seite]' : 'Seite [Seite] von [Seiten]'; setFrame('foot', f); } Office.touched(); },
   block: (v) => run('formatBlock', v),
   fontSize(v) {
     // Der Befehl kennt nur sieben Stufen. Wir nehmen eine als Marke und setzen danach die echte Groesse.
@@ -95,6 +103,7 @@ doc.addEventListener('paste', (e) => {
 
 doc.addEventListener('keydown', (e) => {
   const cmd = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+  if (cmd && e.key === 'Enter') { e.preventDefault(); act('break'); return; }
   const go = cmd && !e.altKey ? { b: 'bold', i: 'italic', u: 'underline', k: 'link', f: 'find' }[k] : cmd && e.altKey ? { 0: ['block', 'p'], 1: ['block', 'h1'], 2: ['block', 'h2'], 3: ['block', 'h3'] }[k] : null;
   if (go) { e.preventDefault(); act(...[].concat(go)); return; }
   if (e.key === 'Tab') {
@@ -175,11 +184,12 @@ doc.addEventListener('input', () => { if (!doc.firstElementChild) run('formatBlo
 
 Object.assign(Office, {
   async load(b64) {
-    const { content, lost, own } = await Docx.read(Office.fromBase64(b64));
+    const { content, lost, own, head, foot } = await Docx.read(Office.fromBase64(b64)); setFrame('head', head || EMPTY); setFrame('foot', foot || EMPTY);
     doc.replaceChildren(content); if (!doc.childNodes.length) doc.innerHTML = '<p><br></p>';
     Office.saved(); caretIn(doc.firstElementChild); count(); return { lost, own };
   },
-  async save() { return Office.toBase64(await Docx.write(doc)); },
+  async save() { return Office.toBase64(await Docx.write(doc, frame)); },
+  frame: () => frame, setFrame(k, s) { setFrame(k, frameFrom(k, s)); Office.touched(); back(); },
   text: () => doc.innerText,
   link(u) { back(); u = u.trim(); if (!u) { run('unlink'); return; } if (!/^[a-z]+:/i.test(u)) u = (/^[^\s/]+@[^\s/]+$/.test(u) ? 'mailto:' : 'https://') + u; if (!Docx.safeLink(u)) return; if (getSelection().isCollapsed) run('insertHTML', `<a href="${Office.esc(u)}">${Office.esc(u)}</a>`); else run('createLink', u); },
   picture: (name, type, b64) => addPicture(new File([Office.fromBase64(b64)], name, { type })),

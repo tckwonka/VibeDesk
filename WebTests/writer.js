@@ -71,6 +71,14 @@ const web = path.join(__dirname, '..', 'Web');
     // Zweimal sichern darf nichts mehr aendern
     const again = await page.evaluate(async () => { const a = doc.innerHTML; await Office.load(await Office.save()); return [a, doc.innerHTML]; }); assert.equal(again[0], again[1]);
   });
+  await t('Kopf- und Fusszeile, Seitenumbruch', async () => {
+    await type('Text'); await button('Seite'); await item('Seitenzahl'); assert.deepEqual(await page.evaluate(() => Office.frame().foot), ['', 'Seite [Seite] von [Seiten]', '']); assert(posts.some((p) => p.dirty));
+    await page.evaluate(() => Office.setFrame('head', 'Muster & Co | | 24.12.2026')); await page.evaluate(() => Office.setFrame('foot', 'Vertraulich | [Seite]/[Seiten]')); assert.deepEqual(await page.evaluate(() => Office.frame()), { head: ['Muster & Co', '', '24.12.2026'], foot: ['Vertraulich', '[Seite]/[Seiten]', ''] });
+    if (process.env.OUT) await page.screenshot({ path: path.join(process.env.OUT, 'frame.png') }); const h = await page.locator('#head').boundingBox(); await click(h.x + 20, h.y + 6); assert(posts.some((p) => p.ask === 'head' && p.text === 'Muster & Co |  | 24.12.2026'));
+    await page.evaluate(() => Office.focus()); await press('Enter', 8); await type('zwei'); assert.equal(await page.evaluate(() => doc.querySelectorAll('hr').length), 1, await html());
+    const b = await save('frame.docx'), r = await page.evaluate(async (b) => { const l = await Office.load(b); return [l.lost, Office.frame()]; }, b); assert.deepEqual(r, [[], { head: ['Muster & Co', '', '24.12.2026'], foot: ['Vertraulich', '[Seite]/[Seiten]', ''] }]);
+    await button('Seite'); await item('Seitenzahl'); assert.deepEqual(await page.evaluate(() => Office.frame().foot), ['Vertraulich', '', '']);
+  });
   await t('Beschaedigte und falsche Dateien', async () => {
     for (const b of ['AAAA', Buffer.from('PK\x05\x06' + '\0'.repeat(18), 'latin1').toString('base64')]) assert(await page.evaluate((b) => Office.load(b).then(() => false, (e) => e.message.length > 5), b));
   });

@@ -105,6 +105,9 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
         case "image": pickImage()
         case "link": desktop?.ask("Link", "Leer lassen, um einen Link zu entfernen.", field: "https://", buttons: ["Abbrechen", "Einfügen"]) { [weak self] i, s in if i == 1 { self?.call("Office.link(s)", ["s": s == "https://" ? "" : s]) } }
         case "find": desktop?.ask("In der Tabelle suchen", field: text, buttons: ["Abbrechen", "Suchen"]) { [weak self] i, s in if i == 1 { self?.call("Office.find(s)", ["s": s]) } }
+        case "head", "foot":
+            let k = b["ask"] as? String ?? "", name = k == "head" ? "Kopfzeile" : "Fußzeile"
+            desktop?.ask(name, "Ein | trennt links, Mitte und rechts. [Seite] und [Seiten] werden zu Zahlen.", field: text, buttons: ["Abbrechen", "Übernehmen"]) { [weak self] i, s in if i == 1 { self?.call("Office.setFrame(k, s)", ["k": k, "s": s]) } }
         case "chart": desktop?.ask("Titel des Diagramms", field: text, buttons: ["Abbrechen", "Übernehmen"]) { [weak self] i, s in if i == 1 { self?.call("Office.chartTitle(s)", ["s": s]) } }
         case "rename": desktop?.ask("Blatt umbenennen", field: text, buttons: ["Abbrechen", "Umbenennen"]) { [weak self] i, s in if i == 1 { self?.call("Office.rename(s)", ["s": s]) } }
         default: break
@@ -216,22 +219,30 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
 
     /// A4, Text laeuft wie beim Drucken um. Fuer die Tabelle baut die Seite vorher eine Druckfassung.
     func pdf(_ done: @escaping (Data?) -> Void) {
-        let render: (Bool) -> Void = { [weak self] wide in
+        let render: (Bool, [String: [String]]) -> Void = { [weak self] wide, frame in
             guard let self else { done(nil); return }
             let page = wide ? CGRect(x: 0, y: 0, width: 841.8, height: 595.2) : CGRect(x: 0, y: 0, width: 595.2, height: 841.8), r = UIPrintPageRenderer()
             r.addPrintFormatter(self.surface.webView.viewPrintFormatter(), startingAtPageAt: 0)
             r.setValue(page, forKey: "paperRect"); r.setValue(page.insetBy(dx: self.kind == .writer ? 70.9 : 34, dy: self.kind == .writer ? 70.9 : 34), forKey: "printableRect")
             let d = NSMutableData(); UIGraphicsBeginPDFContextToData(d, page, [kCGPDFContextTitle as String: self.url?.deletingPathExtension().lastPathComponent ?? "VibeDesk"])
             let n = r.numberOfPages; r.prepare(forDrawingPages: NSRange(location: 0, length: n))
-            for i in 0..<n { UIGraphicsBeginPDFPage(); r.drawPage(at: i, in: UIGraphicsGetPDFContextBounds()) }
+            for i in 0..<n { UIGraphicsBeginPDFPage(); r.drawPage(at: i, in: UIGraphicsGetPDFContextBounds()); Self.drawFrame(frame, page, i + 1, n) }
             UIGraphicsEndPDFContext(); done(n > 0 ? d as Data : nil)
         }
-        if kind == .writer { render(false); return }
+        if kind == .writer { call("Office.frame()") { r in render(false, (try? r.get()) as? [String: [String]] ?? [:]) }; return }
         call("Office.print()") { r in
             guard case .success(let v) = r, let v = v as? [String: Any] else { done(nil); return }
             if v["cut"] as? Bool == true { Desk.shared.desktop.say("Nur die ersten 5.000 Zeilen passen in das PDF.") }
-            render(v["wide"] as? Bool ?? false)
+            render(v["wide"] as? Bool ?? false, [:])
         }
+    }
+    /// Kopf- und Fusszeile sitzen wie in der Word-Datei 1,25 cm vom Rand.
+    private static func drawFrame(_ frame: [String: [String]], _ page: CGRect, _ number: Int, _ count: Int) {
+        for (k, parts) in frame { for (i, p) in parts.enumerated() where !p.isEmpty && i < 3 {
+            let s = NSMutableParagraphStyle(); s.alignment = [.left, .center, .right][i]; s.lineBreakMode = .byTruncatingTail
+            let t = p.replacingOccurrences(of: "[Seiten]", with: "\(count)").replacingOccurrences(of: "[Seite]", with: "\(number)")
+            (t as NSString).draw(in: CGRect(x: 70.9, y: k == "head" ? 35.4 : page.height - 47, width: page.width - 141.8, height: 13), withAttributes: [.font: UIFont(name: "Arial", size: 9) ?? .systemFont(ofSize: 9), .paragraphStyle: s, .foregroundColor: UIColor.black])
+        } }
     }
     private func exportPDF() {
         pdf { [weak self] d in
@@ -265,6 +276,7 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
             MenuItem(title: "Originalgröße", shortcut: "⌘0") { [weak self] in self?.zoom(0) },
         ]
         var all: [(title: String, items: [MenuItem])] = [("Datei", file), ("Bearbeiten", edit)]
+        if kind == .writer { all.append(("Seite", [command("Seitenumbruch", "break", "⌘↩"), .separator, command("Kopfzeile …", "head"), command("Fußzeile …", "foot"), command("Seitenzahl ein oder aus", "pageNumber")])) }
         if kind == .sheet {
             let table: [MenuItem] = [
                 command("Neues Blatt", "addSheet"), MenuItem(title: "Blatt löschen") { [weak self] in self?.call("Office.removeSheet()") }, .separator,

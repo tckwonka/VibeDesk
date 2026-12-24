@@ -30,7 +30,7 @@ const Docx = (() => {
       const type = PICTURES[r.to.split('.').pop().toLowerCase()], b = type && await z.bytes(r.to);
       if (b) pictures.set(id, `data:${type};base64,${Office.toBase64(b)}`); else lost.add('Bilder in einem Sonderformat');
     }
-    for (const r of rel.values()) { const t = { header: 'Kopfzeilen', footer: 'Fußzeilen', comments: 'Kommentare', chart: 'Diagramme', vbaProject: 'Makros' }[r.type]; if (t) lost.add(t); }
+    for (const r of rel.values()) { const t = { comments: 'Kommentare', chart: 'Diagramme', vbaProject: 'Makros' }[r.type]; if (t) lost.add(t); }
 
     const props = (rPr, f) => {
       for (const e of rPr ? rPr.children : []) switch (e.localName) {
@@ -165,16 +165,39 @@ const Docx = (() => {
       }
       return out;
     };
-    const out = document.createDocumentFragment();
+    // Kopf- und Fusszeile: eine Zeile Text mit Seitenzahlen, links, Mitte und rechts durch Tabulatoren getrennt
+    const own = await Office.isOwn(z), sects = Array.from(body.getElementsByTagNameNS('*', 'sectPr'));
+    const frame = async (tag, name) => {
+      const all = sects.flatMap((s) => kids(s, tag)), ref = all.filter((r) => (attr(r, 'type') || 'default') === 'default'), r = ref.length && rel.get(attr(ref.at(-1), 'id')), x = r && await z.xml(r.to);
+      if (all.length > ref.length || ref.length > 1) lost.add('Abweichende Kopf- und Fußzeilen'); if (!x) return null;
+      const lines = Array.from(x.getElementsByTagNameNS('*', 'p')).map((p) => {
+        let s = '', code = '', state = 0; // 1: Feldname, 2: Ergebnis des Feldes
+        const field = (c) => { const f = c.trim().split(/\s+/)[0].toUpperCase(); if (f === 'PAGE') s += '[Seite]'; else if (f === 'NUMPAGES' || f === 'SECTIONPAGES') s += '[Seiten]'; else return false; return true; };
+        const walk = (e) => { for (const c of e.children) switch (c.localName) {
+          case 'fldChar': { const t = attr(c, 'fldCharType'); if (t === 'begin') { state = 1; code = ''; } else if (t === 'separate') state = field(code) ? 2 : 0; else { if (state === 1) field(code); state = 0; } break; }
+          case 'instrText': code += c.textContent; break;
+          case 'fldSimple': if (!field(attr(c, 'instr') || '')) walk(c); break;
+          case 't': if (!state) s += c.textContent; break;
+          case 'tab': case 'ptab': if (c.parentElement.localName === 'r' && !state) s += '\t'; break;
+          case 'drawing': case 'pict': case 'object': lost.add('Bilder in Kopf- und Fußzeilen'); break;
+          case 'pPr': break; case 'rPr': if (!own && c.children.length) lost.add('Gestaltung der Kopf- und Fußzeilen'); break;
+          default: walk(c);
+        } }; walk(p);
+        const pPr = kid(p, 'pPr'), id = attr(kid(pPr, 'pStyle'), 'val'); let jc = null; for (const c of id ? chain(id) : []) jc = attr(kid(c.pPr, 'jc'), 'val') || jc; return [s, attr(kid(pPr, 'jc'), 'val') || jc];
+      }).filter(([s]) => s.trim());
+      if (!lines.length) return null; if (lines.length > 1) lost.add(`Mehrzeilige ${name}`);
+      const [s, jc] = lines[0], t = s.split('\t').map((x) => x.trim()); if (t.length === 1) return jc === 'center' ? ['', t[0], ''] : jc === 'right' || jc === 'end' ? ['', '', t[0]] : [t[0], '', '']; return [t[0], t[1], t.slice(2).join(' ').trim()];
+    };
+    const head = await frame('headerReference', 'Kopfzeilen'), foot = await frame('footerReference', 'Fußzeilen'), out = document.createDocumentFragment();
     blocks(body, out);
-    return { content: out, lost: [...lost], own: await Office.isOwn(z) };
+    return { head, foot, content: out, lost: [...lost], own };
   }
 
   const hex = (c) => { const m = /rgba?\((\d+), ?(\d+), ?(\d+)(?:, ?([\d.]+))?/.exec(c); return !m || m[4] === '0' ? null : [1, 2, 3].map((i) => (+m[i]).toString(16).padStart(2, '0')).join('').toUpperCase(); };
   const BLOCK = /^(P|DIV|H[1-6]|UL|OL|LI|TABLE|TBODY|THEAD|TR|TD|TH|HR|BLOCKQUOTE)$/;
 
   /// `root` muss angezeigt werden: Das Format jedes Textstuecks kommt aus dem, was der Browser wirklich zeichnet.
-  async function write(root) {
+  async function write(root, frame = {}) {
     const media = [], rel = [['rId1', 'styles', 'styles.xml'], ['rId2', 'numbering', 'numbering.xml']], lists = [], parts = [];
     const link = (u) => { const id = 'rId' + (rel.length + 1); rel.push([id, 'hyperlink', u, true]); return id; };
     // Im schmalen Fenster sind Bilder kleiner zu sehen. In die Datei gehoert die Groesse auf der A4-Seite
@@ -279,14 +302,20 @@ const Docx = (() => {
     };
     parts.push(await flow(root));
     const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
-    const doc = `${Office.HEAD}<w:document ${NS}><w:body>${parts.join('') || '<w:p/>'}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+    const frames = ['head', 'foot'].filter((k) => frame[k]?.some(Boolean)).map((k) => {
+      const tag = k === 'head' ? 'hdr' : 'ftr', word = k === 'head' ? 'header' : 'footer', id = 'rId' + (rel.length + 1); rel.push([id, word, `${word}1.xml`]);
+      const pr = '<w:rPr><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr>', run = (s) => s.split(/(\[Seiten?\])/).map((x) => /^\[Seiten?\]$/.test(x) ? `<w:fldSimple w:instr=" ${x === '[Seite]' ? 'PAGE' : 'NUMPAGES'} "><w:r>${pr}<w:t>1</w:t></w:r></w:fldSimple>` : x ? `<w:r>${pr}<w:t xml:space="preserve">${esc(x)}</w:t></w:r>` : '').join('');
+      const parts = [...frame[k]]; while (!parts.at(-1)) parts.pop();
+      return { ref: `<w:${word}Reference w:type="default" r:id="${id}"/>`, name: `word/${word}1.xml`, type: `wordprocessingml.${word}`, xml: `${Office.HEAD}<w:${tag} ${NS}><w:p><w:pPr><w:tabs><w:tab w:val="center" w:pos="4536"/><w:tab w:val="right" w:pos="9072"/></w:tabs></w:pPr>${parts.map(run).join('<w:r><w:tab/></w:r>')}</w:p></w:${tag}>` };
+    });
+    const doc = `${Office.HEAD}<w:document ${NS}><w:body>${parts.join('') || '<w:p/>'}<w:sectPr>${frames.map((f) => f.ref).join('')}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1417" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
     const head = (n, size) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><w:name w:val="heading ${n}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="270" w:after="120" w:line="240" w:lineRule="auto"/><w:outlineLvl w:val="${n - 1}"/></w:pPr><w:rPr><w:b/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/></w:rPr></w:style>`;
     const styles = `${Office.HEAD}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="de-DE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${head(1, 40)}${head(2, 32)}${head(3, 26)}<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0563C1"/><w:u w:val="single"/></w:rPr></w:style></w:styles>`;
     const lvl = (kind) => Array.from({ length: 9 }, (_, i) => `<w:lvl w:ilvl="${i}"><w:start w:val="1"/><w:numFmt w:val="${kind ? 'decimal' : 'bullet'}"/><w:lvlText w:val="${kind ? `%${i + 1}.` : '•'}"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="${(i + 1) * 480}" w:hanging="360"/></w:pPr></w:lvl>`).join('');
     // Jede Liste bekommt eine eigene Nummer, damit die Zaehlung jeweils bei 1 beginnt
     const numbering = `${Office.HEAD}<w:numbering ${NS}><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="multilevel"/>${lvl(0)}</w:abstractNum><w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="multilevel"/>${lvl(1)}</w:abstractNum>${lists.map((k, i) => `<w:num w:numId="${i + 1}"><w:abstractNumId w:val="${k}"/>${k ? Array.from({ length: 9 }, (_, l) => `<w:lvlOverride w:ilvl="${l}"><w:startOverride w:val="1"/></w:lvlOverride>`).join('') : ''}</w:num>`).join('')}</w:numbering>`;
-    return Office.zip([['[Content_Types].xml', Office.types(['word/document.xml', 'wordprocessingml.document.main'], [['word/styles.xml', 'wordprocessingml.styles'], ['word/numbering.xml', 'wordprocessingml.numbering']])],
-      ['_rels/.rels', Office.rels([['rId1', 'officeDocument', 'word/document.xml'], ['rId2', 'extended-properties', 'docProps/app.xml']])], Office.APP, ['word/document.xml', doc], ['word/styles.xml', styles], ['word/numbering.xml', numbering], ['word/_rels/document.xml.rels', Office.rels(rel)], ...media]);
+    return Office.zip([['[Content_Types].xml', Office.types(['word/document.xml', 'wordprocessingml.document.main'], [['word/styles.xml', 'wordprocessingml.styles'], ['word/numbering.xml', 'wordprocessingml.numbering'], ...frames.map((f) => [f.name, f.type])])],
+      ['_rels/.rels', Office.rels([['rId1', 'officeDocument', 'word/document.xml'], ['rId2', 'extended-properties', 'docProps/app.xml']])], Office.APP, ['word/document.xml', doc], ['word/styles.xml', styles], ['word/numbering.xml', numbering], ['word/_rels/document.xml.rels', Office.rels(rel)], ...frames.map((f) => [f.name, f.xml]), ...media]);
   }
   return { read, write, safeLink };
 })();
