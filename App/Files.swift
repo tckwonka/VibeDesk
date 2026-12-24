@@ -229,7 +229,7 @@ final class FilesContent: DeskContent {
         guard let x = items[safe: i] else { return }
         if x.isFolder { go(x.url) } else if pick != nil { choose() } else if isTrash { desktop?.say("Erst aus dem Papierkorb zurücklegen.") } else if x.url.pathExtension.lowercased() == "zip" { unpack(x.url) } else { Self.open(x.url, in: desktop) }
     }
-    static func open(_ u: URL, in d: DesktopView?) { d?.open(FileStore.isText(u) ? .editor : .viewer, payload: ["path": FileStore.store(u)]) }
+    static func open(_ u: URL, in d: DesktopView?) { d?.open(OfficeContent.opens(u) ?? (FileStore.isText(u) ? .editor : .viewer), payload: ["path": FileStore.store(u)]) }
     private func choose() {
         let u = selection.filter { s in !(items.first { $0.url == s }?.isFolder ?? true) }
         guard !u.isEmpty else { return }
@@ -341,6 +341,7 @@ final class FilesContent: DeskContent {
         if one, let i = list.picked.first {
             m += [MenuItem(title: "Öffnen", shortcut: "↩") { [weak self] in self?.open(i) }]
             if !(items[safe: i]?.isFolder ?? true) { m += [MenuItem(title: "Im Texteditor öffnen") { [weak self] in self?.desktop?.open(.editor, payload: ["path": FileStore.store(s[0])]) }] }
+            if OfficeContent.opens(s[0]) != nil { m += [MenuItem(title: "Nur ansehen") { [weak self] in self?.desktop?.open(.viewer, payload: ["path": FileStore.store(s[0])]) }] }
             m += [MenuItem(title: "Umbenennen …", shortcut: "F2") { [weak self] in self?.rename() }]
         }
         if one, s[0].pathExtension.lowercased() == "zip" { m += [MenuItem(title: "Entpacken") { [weak self] in self?.unpack(s[0]) }] }

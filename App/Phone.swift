@@ -200,6 +200,12 @@ final class PhoneController: UIViewController {
 
     // MARK: Fenster des iPhones
 
+    func printOut(_ d: Data, name: String) {
+        sink.resignFirstResponder()
+        let c = UIPrintInteractionController.shared, i = UIPrintInfo(dictionary: nil)
+        i.jobName = name; i.outputType = .general; c.printInfo = i; c.printingItem = d
+        c.present(animated: true) { [weak self] _, _, _ in DispatchQueue.main.async { self?.takeKeyboard() } }
+    }
     func show(_ c: UIViewController) {
         sink.resignFirstResponder()
         if let a = c as? UIActivityViewController { a.completionWithItemsHandler = { [weak self] _, _, _, _ in DispatchQueue.main.async { self?.takeKeyboard() } } }

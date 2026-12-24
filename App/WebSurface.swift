@@ -314,7 +314,9 @@ final class WebSurface: UIView, PointerTarget {
 final class WebHub: NSObject, WKScriptMessageHandler {
     static let shared = WebHub()
     private let surfaces = NSHashTable<WebSurface>.weakObjects()
-    private(set) lazy var configuration: WKWebViewConfiguration = {
+    private(set) lazy var configuration = makeConfiguration()
+    /// Eigene Einstellungen bekommen nur mitgelieferte Seiten, damit fremde deren Verbindung zur App nicht sehen.
+    func makeConfiguration() -> WKWebViewConfiguration {
         let c = WKWebViewConfiguration(), u = c.userContentController
         func source(_ n: String) -> String { Bundle.main.url(forResource: n, withExtension: "js").flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? "" }
         u.addUserScript(WKUserScript(source: source("bridge"), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: WebSurface.world))
@@ -327,7 +329,7 @@ final class WebHub: NSObject, WKScriptMessageHandler {
         c.preferences.javaScriptCanOpenWindowsAutomatically = true
         c.applicationNameForUserAgent = "Version/27.0 Safari/605.1.15"
         return c
-    }()
+    }
     /// Bekannte Werbe- und Trackingdienste, nur wenn eine fremde Seite sie einbindet.
     private static let ads = ["doubleclick.net", "googlesyndication.com", "googleadservices.com", "google-analytics.com", "googletagservices.com", "adnxs.com", "adsrvr.org", "criteo.com", "criteo.net", "taboola.com", "outbrain.com", "rubiconproject.com", "pubmatic.com", "openx.net", "casalemedia.com", "smartadserver.com", "scorecardresearch.com", "amazon-adsystem.com", "moatads.com", "adform.net", "yieldlab.net", "teads.tv", "sharethrough.com", "3lift.com", "bidswitch.net", "hotjar.com", "quantserve.com", "ioam.de", "adition.com", "theadex.com", "advertising.com", "33across.com", "id5-sync.com", "demdex.net", "bluekai.com"]
     private var rules: WKContentRuleList?

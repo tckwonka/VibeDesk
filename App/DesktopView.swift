@@ -412,7 +412,7 @@ final class DesktopView: UIView {
             }
             if menu == nil, dialog == nil, let v = t, let w = window(of: v), stack.front?.id != w.id { raise(w.id) }
             guard let t else {
-                if e.button == .right { showMenu([MenuItem(title: "Neues Browserfenster") { [weak self] in self?.open(.browser) }, MenuItem(title: "Neuer Text") { [weak self] in self?.open(.editor) }, .separator, MenuItem(title: "Einstellungen …") { [weak self] in self?.launchSingle(.settings) }], at: pointer) }
+                if e.button == .right { showMenu([MenuItem(title: "Neues Browserfenster") { [weak self] in self?.open(.browser) }, MenuItem(title: "Neues Dokument") { [weak self] in self?.open(.writer) }, MenuItem(title: "Neue Tabelle") { [weak self] in self?.open(.sheet) }, MenuItem(title: "Neuer Text") { [weak self] in self?.open(.editor) }, .separator, MenuItem(title: "Einstellungen …") { [weak self] in self?.launchSingle(.settings) }], at: pointer) }
                 return
             }
             capture = t

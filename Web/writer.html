@@ -1,0 +1,32 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dokument</title>
+<link rel="stylesheet" href="office.css"><style>
+#desk { flex: 1; overflow: auto; padding: 22px 12px 60px; }
+#doc { width: 794px; min-height: 1123px; margin: 0 auto; padding: 94px; background: #fff; color: #000; box-shadow: 0 2px 14px #0003; outline: none; overflow-wrap: break-word; color-scheme: light; font: 14.667px/1.35 Arial, Helvetica, sans-serif; }
+#doc p, #doc div { margin: 0 0 8px; min-height: 1em; }
+#doc h1, #doc h2, #doc h3 { margin: 18px 0 8px; line-height: 1.2; font-weight: 700; } #doc h1 { font-size: 26.667px; } #doc h2 { font-size: 21.333px; } #doc h3 { font-size: 17.333px; }
+#doc ul, #doc ol { margin: 0 0 8px; padding-left: 32px; } #doc li p { margin: 0; }
+#doc table { border-collapse: collapse; margin: 0 0 10px; width: 100%; table-layout: fixed; } #doc td { border: 1px solid #888; padding: 4px 7px; vertical-align: top; } #doc td p { margin: 0; }
+#doc img { max-width: 100%; height: auto; } #doc img.sel { outline: 2px solid #0b6e69; } #doc a { color: #0563c1; }
+#doc hr { border: 0; border-top: 1px dashed #999; margin: 14px 0; break-after: page; height: 0; }
+#find { display: none; align-items: center; gap: 6px; padding: 5px 10px; background: var(--bar); border-bottom: 1px solid var(--line); } #find.open { display: flex; } #find input { width: 200px; } #find button { font: inherit; color: inherit; background: var(--hot); border: 0; border-radius: 6px; height: 28px; padding: 0 10px; }
+@page { size: A4; margin: 0; }
+@media print { html, body { display: block; height: auto; overflow: visible; background: #fff; } #bar, #find, #status { display: none !important; } #desk { overflow: visible; padding: 0; } #doc { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; zoom: .9375; } #doc hr { border: 0; margin: 0; } #doc tr, #doc img { break-inside: avoid; } #doc h1, #doc h2, #doc h3 { break-after: avoid; } }
+</style></head><body>
+<div id="bar">
+ <button data-do="undo" title="Rückgängig">↶</button><button data-do="redo" title="Wiederholen">↷</button><i class="sep"></i>
+ <span class="has"><button data-do="pop" id="style" title="Absatzart" style="width:120px;text-align:left">Standard ▾</button><div class="pop"><button data-do="block" data-v="p">Standard</button><button data-do="block" data-v="h1" style="font-size:20px;font-weight:700">Überschrift 1</button><button data-do="block" data-v="h2" style="font-size:17px;font-weight:700">Überschrift 2</button><button data-do="block" data-v="h3" style="font-size:14px;font-weight:700">Überschrift 3</button></div></span>
+ <span class="has"><button data-do="pop" id="font" title="Schriftart" style="width:104px;text-align:left">Arial ▾</button><div class="pop" id="fonts"></div></span>
+ <span class="has"><button data-do="pop" id="size" title="Schriftgröße">11 ▾</button><div class="pop" id="sizes"></div></span><i class="sep"></i>
+ <button data-do="bold" title="Fett"><b>F</b></button><button data-do="italic" title="Kursiv"><i>K</i></button><button data-do="underline" title="Unterstrichen"><u>U</u></button><button data-do="strikeThrough" title="Durchgestrichen"><s>S</s></button>
+ <span class="has"><button data-do="pop" title="Textfarbe">A<span style="color:#c0392b">▂</span></button><div class="pop colors" data-kind="foreColor"></div></span>
+ <span class="has"><button data-do="pop" title="Hervorheben">🖍</button><div class="pop colors" data-kind="hiliteColor"></div></span>
+ <button data-do="removeFormat" title="Format entfernen">⌫A</button><i class="sep"></i>
+ <button data-do="justifyLeft" title="Links">⇤</button><button data-do="justifyCenter" title="Mitte">↔</button><button data-do="justifyRight" title="Rechts">⇥</button><button data-do="justifyFull" title="Blocksatz">☰</button><i class="sep"></i>
+ <button data-do="insertUnorderedList" title="Aufzählung">• ―</button><button data-do="insertOrderedList" title="Nummerierung">1. ―</button><button data-do="outdent" title="Weniger einrücken">←¶</button><button data-do="indent" title="Einrücken">¶→</button><i class="sep"></i>
+ <span class="has"><button data-do="pop" title="Tabelle">▦ ▾</button><div class="pop"><button data-do="table" data-v="2x2">Tabelle 2 × 2</button><button data-do="table" data-v="3x3">Tabelle 3 × 3</button><button data-do="table" data-v="5x4">Tabelle 5 × 4</button><button data-do="row">Zeile darunter</button><button data-do="col">Spalte rechts</button><button data-do="delRow">Zeile löschen</button><button data-do="delCol">Spalte löschen</button><button data-do="delTable">Tabelle löschen</button></div></span>
+ <button data-do="image" title="Bild einfügen">🖼</button><button data-do="link" title="Link">🔗</button><button data-do="break" title="Seitenumbruch">⤓</button><button data-do="find" title="Suchen und ersetzen">🔍</button>
+</div>
+<div id="find"><input id="what" placeholder="Suchen"><button data-f="next">Weiter</button><input id="with" placeholder="Ersetzen durch"><button data-f="one">Ersetzen</button><button data-f="all">Alle ersetzen</button><button data-f="close">✕</button><span id="found"></span></div>
+<div id="desk"><div id="doc" contenteditable="true" spellcheck="false"><p><br></p></div></div>
+<div id="status"><span id="count"></span></div>
+<script src="office.js"></script><script src="docx.js"></script><script src="writer.js"></script></body></html>

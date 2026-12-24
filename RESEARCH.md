@@ -50,3 +50,12 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - IPA aus dem Job `xcode-27`: SHA-256 `3643fc3aba5c108066590c4b749b166bf444b860c7b3a257f7119f77616260d2`.
 - vphone (emuliertes iPhone), dieselbe IPA: Installation, Startansicht nach 15,9 s, nach 30 s noch im Vordergrund und Gegenprobe Home-Bildschirm PASS. Nicht geprüft: Bedienung, Browser, Monitor. Das vphone prüft die Signatur nicht wie ein echtes iPhone, die Installation über SideStore ist damit nicht belegt.
 - Offen: echtes iPhone, Google Docs und Office mit Anmeldung.
+
+## 24.12.2026 · Schreiben und Tabellen
+
+- Anlass: Ohne PC fehlte bisher ein Weg, Briefe und Tabellen ohne Netz und ohne Konto zu bearbeiten. Google Docs und Office gehen nur im Browser mit Anmeldung.
+- Entscheidung: zwei mitgelieferte Webseiten statt UIKit-Ansichten. Sie laufen über denselben Eingabeweg wie jede Webseite und lassen sich ohne Mac in WebKit testen. Keine fremde Bibliothek, damit Lizenz und Größe klein bleiben.
+- Eigener Test, lokal in Chromium und WebKit (Playwright 1.63, Linux): Schreiben 11 von 11, Tabellen 12 von 12, dazu je eine fremde Datei aus python-docx und openpyxl. Rechenkern 9 von 9 in Node. LibreOffice, python-docx und openpyxl lesen die erzeugten Dateien. Word und Excel selbst sind nicht geprüft.
+- Tempo in WebKit unter Linux: 100.000 Zellen rechnen 264 ms, zeichnen 4 ms, sichern 215 ms, öffnen 866 ms. Dokument mit 3.000 Absätzen sichern 222 ms, öffnen 210 ms. Auf dem iPhone nachmessen.
+- Konsequenz: Dateien aus anderen Programmen überschreibt VibeDesk erst nach Rückfrage, denn nicht alles darin bleibt erhalten.
+- Mac-Läufe starten nur noch von Hand. Im ersten Lauf dieses Repositorys ([51608722196](https://github.com/tckwonka/VibeDesk/actions/runs/51608722196)) hatte GitHub zweimal 15 Minuten lang keinen Mac frei. Ein Fehler im Code war es nicht.

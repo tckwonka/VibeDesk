@@ -2,6 +2,7 @@
 #if DEBUG
 import UIKit
 import WebKit
+import PDFKit
 
 /// Start mit `-selftest http://localhost:8791/`. Jede Pruefung schreibt eine Zeile "DESKTEST PASS|FAIL Name".
 @MainActor enum SelfTest {
@@ -97,6 +98,14 @@ import WebKit
         await wait(0.5)
     }
 
+    /// Oeffnet ein Fenster oder nimmt das vorderste und wartet, bis die Seite darin bereit ist.
+    private static func office(_ app: DeskApp?) async throws -> OfficeContent {
+        if let app { d.open(app) }
+        guard let o = d.front as? OfficeContent else { throw Miss(s: "Fenster fehlt") }
+        try await until("Programm bereit", 30) { o.isReady }; await wait(0.3); return o
+    }
+    private static func ask(_ o: OfficeContent, _ s: String) async -> String { (try? await o.web.webView.callAsyncJavaScript("return String(\(s))", arguments: [:], in: nil, contentWorld: .page) as? String) ?? "nichts" }
+
     private static func visit(_ list: String) async {
         await wait(2); d.closeAll(); d.open(.browser); d.toggleZoom(d.stack.front!.id)
         for (i, s) in list.split(separator: " ").enumerated() {
@@ -108,6 +117,15 @@ import WebKit
             await wait(3)
             log(String(format: "SEITE %d %@ %@ %.1f s, %@ breit", i + 1, u.host ?? "", done ? "geladen" : "laedt noch nach", time, await text("innerWidth")))
             await wait(12)
+        }
+        // Die eigenen Programme zum Ansehen
+        if let o = try? await office(.writer) {
+            _ = await ask(o, "(doc.innerHTML='<h1>Einladung</h1><p>Liebe Nachbarn, am <b>Samstag</b> feiern wir ein <span style=color:#c0392b>Hoffest</span>.</p><ul><li>Kuchen</li><li>Musik</li></ul><table><tr><td>Uhrzeit</td><td>Was</td></tr><tr><td>14 Uhr</td><td>Kaffee</td></tr></table>',1)")
+            key("End", .command); type("Bis bald!"); await wait(1); log("SEITE 9 Schreiben"); await wait(12)
+        }
+        if (try? await office(.sheet)) != nil {
+            for r in [["Posten", "Betrag"], ["Miete", "850,50 €"], ["Strom", "72"], ["Summe", "=SUMME(B2:B3)"]] { type(r[0]); key("Tab"); type(r[1]); key("Enter"); key("ArrowLeft") }
+            await wait(1); log("SEITE 10 Tabellen"); await wait(12)
         }
         log("FERTIG")
     }
@@ -249,6 +267,41 @@ import WebKit
             type("3,5*2"); key("Enter"); key("c", .command); try same(UIPasteboard.general.string, "7", "Ergebnis"); key("Escape")
             d.requestClose(d.stack.front!.id)
             d.toggleLauncher(); type("12*12"); key("Enter"); try same(UIPasteboard.general.string, "144")
+        }
+        await check("Schreiben: tippen, fett, sichern, wieder öffnen, PDF") {
+            let u = FileStore.documents.appendingPathComponent("Brief.docx"), o = try await office(.writer)
+            type("Grüße äöü"); key("Enter"); key("b", .command); type("fett"); key("b", .command); try await until("Seite antwortet") { o.web.isIdle }
+            try same(await ask(o, "doc.innerText.trimEnd()"), "Grüße äöü\nfett", "Text"); key("s", .command)
+            guard d.hasDialog else { throw Miss(s: "kein Dialog zum Sichern") }
+            key("a", .command); type("Brief"); key("Enter"); try await until("Datei") { FileManager.default.fileExists(atPath: u.path) }
+            try await until("gesichert") { o.title == "Brief.docx" }; d.requestClose(d.stack.front!.id); if d.hasDialog { throw Miss(s: "fragt trotz Sichern") }
+            FilesContent.open(u, in: d); let p = try await office(nil)
+            try same(await ask(p, "doc.querySelector('b,strong')?.textContent"), "fett", "Fett")
+            let data: Data? = await withCheckedContinuation { c in p.pdf { c.resume(returning: $0) } }
+            guard let data, let pdf = PDFDocument(data: data), let page = pdf.page(at: 0) else { throw Miss(s: "kein PDF") }
+            let t = page.string ?? "", size = page.selection(for: NSRange(location: 0, length: 5))?.bounds(for: page) ?? .zero
+            log("INFO PDF \(pdf.pageCount) Seite, Seitenbreite \(Int(page.bounds(for: .mediaBox).width)), Anfang bei \(Int(size.minX)), Breite von Grüße \(Int(size.width))")
+            if !t.contains("Grüße äöü") || pdf.pageCount != 1 { throw Miss(s: "PDF mit \(pdf.pageCount) Seiten: \(t.prefix(80))") }
+            d.requestClose(d.stack.front!.id)
+        }
+        await check("Tabellen: Formel, sichern, wieder öffnen, PDF") {
+            let u = FileStore.documents.appendingPathComponent("Kasse.xlsx"), o = try await office(.sheet)
+            for s in ["2,50 €", "4", "=SUMME(A1:A2)"] { type(s); key("Enter") }
+            try await until("Seite antwortet") { o.web.isIdle }; try same(await ask(o, "Office.peek('A3')"), "6,50 €", "Summe")
+            key("ArrowUp"); key("c", .command); try await until("Seite antwortet") { o.web.isIdle }; await wait(0.2); try same(UIPasteboard.general.string, "6,50 €", "Kopie")
+            key("s", .command); key("a", .command); type("Kasse"); key("Enter"); try await until("gesichert") { o.title == "Kasse.xlsx" }; d.requestClose(d.stack.front!.id)
+            FilesContent.open(u, in: d); let p = try await office(nil); try same(await ask(p, "Office.peek('A3')"), "6,50 €", "nach dem Öffnen")
+            let data: Data? = await withCheckedContinuation { c in p.pdf { c.resume(returning: $0) } }
+            let t = data.flatMap { PDFDocument(data: $0) }?.string ?? ""; if !t.contains("6,50") { throw Miss(s: "PDF: \(t.prefix(80))") }
+            d.requestClose(d.stack.front!.id)
+        }
+        await check("Schreiben: Entwurf übersteht das Beenden") {
+            let o = try await office(.writer); type("ungesichert"); try await until("Entwurf", 15) { o.payload["draft"].map { FileManager.default.fileExists(atPath: FileStore.drafts.appendingPathComponent($0).path) } ?? false }
+            let p = o.payload, copy = FileStore.drafts.appendingPathComponent("probe"); try? FileManager.default.removeItem(at: copy); try FileManager.default.copyItem(at: FileStore.drafts.appendingPathComponent(p["draft"]!), to: copy)
+            d.requestClose(d.stack.front!.id); if !d.hasDialog { throw Miss(s: "fragt nicht nach") }; key("Escape")
+            d.open(.writer, payload: ["draft": "probe"]); let q = try await office(nil); try same(await ask(q, "doc.innerText.trim()"), "ungesichert")
+            for w in d.stack.windows where w.app == "writer" { d.raise(w.id); d.requestClose(w.id); await wait(0.1); guard let b = find("Verwerfen") else { throw Miss(s: "Knopf Verwerfen fehlt") }; await click(b.convert(CGPoint(x: b.bounds.midX, y: b.bounds.midY), to: d)); await wait(0.2) }
+            try same(d.stack.windows.contains { $0.app == "writer" }, false, "Fenster offen")
         }
         await check("Notizen: schreiben, automatisch gesichert") {
             d.open(.notes); key("n", .command); type("Einkauf"); key("Enter"); type("Milch"); await wait(1.2)

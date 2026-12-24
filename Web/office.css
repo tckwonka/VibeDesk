@@ -1,0 +1,20 @@
+/* VibeDesk, Apache-2.0 */
+:root { color-scheme: light dark; --bar: #f3f4f5; --line: #d5d7da; --text: #1d1f21; --dim: #6a6f75; --hot: #e2e5e8; --accent: #0b6e69; --on: #cfe6e4; --bg: #dfe2e5; --cell: #fff; --grid: #e1e3e5; }
+@media (prefers-color-scheme: dark) { :root { --bar: #2a2c2f; --line: #45484c; --text: #eceef0; --dim: #a2a7ad; --hot: #3a3d41; --accent: #5cc4bc; --on: #24504d; --bg: #17181a; --cell: #1f2123; --grid: #36393c; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 13px -apple-system, system-ui, sans-serif; }
+body { display: flex; flex-direction: column; }
+#bar { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; padding: 5px 8px; background: var(--bar); border-bottom: 1px solid var(--line); user-select: none; -webkit-user-select: none; position: relative; z-index: 5; }
+#bar button, .pop button { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; min-width: 28px; height: 28px; padding: 0 7px; }
+#bar button:hover, .pop button:hover { background: var(--hot); }
+#bar button.on { background: var(--on); }
+#bar i.sep { width: 1px; height: 18px; background: var(--line); margin: 0 5px; }
+#bar select, #bar input, #find input { font: inherit; color: inherit; background: var(--cell); border: 1px solid var(--line); border-radius: 6px; height: 28px; padding: 0 6px; }
+.has { position: relative; }
+.pop { display: none; position: absolute; top: 32px; left: 0; background: var(--bar); border: 1px solid var(--line); border-radius: 9px; padding: 6px; box-shadow: 0 8px 24px #0004; z-index: 9; white-space: nowrap; }
+.pop.open { display: block; }
+.pop button { display: block; width: 100%; text-align: left; }
+.pop.colors { width: 164px; white-space: normal; }
+.pop.colors button { display: inline-block; width: 24px; min-width: 24px; height: 24px; margin: 1px; padding: 0; border: 1px solid var(--line); }
+.pop.colors button.wide { width: 100%; }
+#status { display: flex; gap: 14px; padding: 3px 12px; font-size: 12px; color: var(--dim); background: var(--bar); border-top: 1px solid var(--line); min-height: 23px; }

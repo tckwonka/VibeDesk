@@ -181,6 +181,7 @@ final class Desk: NSObject {
         c.popoverPresentationController?.sourceView = phone.view; c.popoverPresentationController?.sourceRect = CGRect(x: phone.view.bounds.midX, y: phone.view.bounds.midY, width: 1, height: 1)
         phone.show(c); hintAtPhone()
     }
+    func printOut(_ d: Data, name: String) { phone?.printOut(d, name: name); hintAtPhone() }
     private func hintAtPhone() { if hasMonitor { desktop.say("Weiter geht es auf dem iPhone.") } }
     private var pickerDone: (([URL]) -> Void)?
     func importFiles(to dir: URL) {

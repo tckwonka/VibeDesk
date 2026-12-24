@@ -4,15 +4,17 @@ import UniformTypeIdentifiers
 
 /// Alle Programme. Ein weiteres braucht nur einen Eintrag hier und eine Unterklasse von `DeskContent`.
 enum DeskApp: String {
-    case browser, files, editor, notes, calculator, viewer, settings, webapp
+    case browser, files, writer, sheet, editor, notes, calculator, viewer, settings, webapp
 
-    static let dock: [DeskApp] = [.browser, .files, .editor, .notes, .calculator, .settings]
+    static let dock: [DeskApp] = [.browser, .files, .writer, .sheet, .editor, .notes, .calculator, .settings]
 
-    var name: String { ["browser": "Browser", "files": "Dateien", "editor": "Texte", "notes": "Notizen", "calculator": "Rechner", "webapp": "Web-App", "viewer": "Vorschau", "settings": "Einstellungen"][rawValue]! }
-    var symbol: String { ["browser": "globe", "files": "folder.fill", "editor": "doc.text.fill", "notes": "note.text", "calculator": "plus.forwardslash.minus", "webapp": "app.badge", "viewer": "eye.fill", "settings": "gearshape.fill"][rawValue]! }
+    var name: String { ["browser": "Browser", "files": "Dateien", "writer": "Schreiben", "sheet": "Tabellen", "editor": "Texte", "notes": "Notizen", "calculator": "Rechner", "webapp": "Web-App", "viewer": "Vorschau", "settings": "Einstellungen"][rawValue]! }
+    var symbol: String { ["browser": "globe", "files": "folder.fill", "writer": "doc.richtext.fill", "sheet": "tablecells.fill", "editor": "doc.text.fill", "notes": "note.text", "calculator": "plus.forwardslash.minus", "webapp": "app.badge", "viewer": "eye.fill", "settings": "gearshape.fill"][rawValue]! }
     var size: CGSize {
         switch self {
         case .browser, .webapp: return CGSize(width: 1180, height: 760)
+        case .writer: return CGSize(width: 960, height: 780)
+        case .sheet: return CGSize(width: 1040, height: 700)
         case .notes: return CGSize(width: 780, height: 540)
         case .calculator: return CGSize(width: 330, height: 460)
         case .files: return CGSize(width: 860, height: 540)
@@ -24,6 +26,8 @@ enum DeskApp: String {
     func make(_ payload: [String: String]) -> DeskContent {
         switch self {
         case .browser, .webapp: return BrowserContent(payload)
+        case .writer: return OfficeContent(.writer, payload)
+        case .sheet: return OfficeContent(.sheet, payload)
         case .notes: return NotesContent(payload)
         case .calculator: return CalculatorContent()
         case .files: return FilesContent(payload)

@@ -19,6 +19,9 @@ Kein macOS und kein Nachbau davon. Andere iPhone-Apps kann iOS in den Fenstern n
 | Vier Schreibtische | Menü „Schreibtisch“ | ⌃← ⌃→, mit ⇧ kommt das Fenster mit |
 | Alle Fenster zeigen | Menü „VibeDesk“ | ⌃↑ oder F3 |
 
+- **Schreiben:** Briefe und Berichte mit Überschriften, Listen, Tabellen und Bildern. Öffnet und sichert Word-Dateien (`.docx`), auch als PDF, und druckt über AirPrint.
+- **Tabellen:** rund 100 Funktionen auf Deutsch, Ausfüllen, Sortieren, mehrere Blätter. Öffnet und sichert Excel-Dateien (`.xlsx`) und CSV.
+- **Dateien aus Word und Excel:** Vor dem Überschreiben fragt VibeDesk nach und bietet eine Kopie an, denn besondere Formate gehen verloren. Rechtsklick, „Nur ansehen“ zeigt das Original.
 - **Text:** Kopieren gilt für das ganze iPhone, in beide Richtungen.
 - **Dateien:** „Vom iPhone holen“ und „An iPhone-App senden“ in „Dateien“. Aus anderen Apps über „Teilen“, VibeDesk. Der Ordner „Dokumente“ erscheint auch in der iPhone-App „Dateien“. Ordner aus iCloud Drive oder von einem USB-Stick lassen sich einbinden.
 - **Dateien ziehen:** in Ordner, in den Papierkorb und auf Webseiten zum Hochladen (bis 60 MB). ZIP packen und entpacken über den Rechtsklick, ⌘F sucht im Ordner.
@@ -35,6 +38,10 @@ Kein macOS und kein Nachbau davon. Andere iPhone-Apps kann iOS in den Fenstern n
 | `Core/` | Fensterlage, Textbearbeitung, Adressen, Dateinamen, Rechnen, ZIP-Verzeichnis. Ohne UIKit, Tests laufen unter Linux |
 | `Web/bridge.js` | Stellt Zeiger und Tasten in Webseiten nach. Läuft in einer eigenen JavaScript-Welt, die Seite sieht sie nicht |
 | `Web/page.js` | Vollbild einer Webseite füllt das Fenster |
+| `Web/writer.*`, `docx.js` | Schreibprogramm und Word-Dateien |
+| `Web/sheet.*`, `formula.js`, `xlsx.js` | Tabelle, Rechenkern, Excel und CSV |
+| `Web/office.js` | ZIP, XML und Verbindung zur App für beide |
+| `App/Office.swift` | Fenster dafür: Sichern, Entwürfe, PDF, Drucken |
 | `App/Desk.swift` | Monitor, iPhone, Eingaben, Austausch |
 | `App/DesktopView.swift`, `WindowView.swift` | Desktop, Dock, Menüs, Zeiger, Fenster |
 | `App/WebSurface.swift`, `Browser.swift` | Webseiten bedienen, Tabs, Downloads |
@@ -54,6 +61,7 @@ Installieren und auf dem iPhone prüfen: [GERAETETEST.md](GERAETETEST.md) · Mes
 |---|---|
 | Rechenkern | `swift test --package-path Core`, ohne Swift: `docker run --rm -v "$PWD/Core:/s" -w /s swift:6.2-noble swift test` |
 | Bedienung von Webseiten | `node WebTests/test.js` (braucht Playwright), `BROWSER=webkit` nimmt WebKit |
+| Schreiben und Tabellen | `node WebTests/formula.js`, `node WebTests/writer.js`, `node WebTests/sheet.js` (die letzten beiden brauchen Playwright) |
 | Web-Editoren (Quill, CodeMirror, ProseMirror, Lexical, Monaco) | in `WebTests/editors`: `npm install --ignore-scripts && npm run build && npm test` |
 | IPA und Simulator | GitHub Actions „VibeDesk bauen und testen“, von Hand starten. Beim Hochladen läuft nur der Rechenkern |
 
@@ -61,5 +69,7 @@ Installieren und auf dem iPhone prüfen: [GERAETETEST.md](GERAETETEST.md) · Mes
 
 - Wechselt man auf dem iPhone die App, kann der Monitor zum gespiegelten iPhone zurückfallen (Angabe aus einem ähnlichen Projekt). Im Simulator mit iOS 27.2 blieb der Desktop stehen, auf einem echten iPhone ist es nicht geprüft.
 - Inhalte fremder Stylesheets sind für die Seite gesperrt, dort fehlen Effekte beim Überfahren mit dem Zeiger.
+- Schreiben: Kopf- und Fußzeilen, Fußnoten und Kommentare aus Word-Dateien fehlen. Seitenumbrüche sieht man erst im PDF.
+- Tabellen: keine Diagramme, Rahmenlinien, Pivot-Tabellen und Makros. Alte Formate `.doc` und `.xls` lassen sich nur ansehen.
 - ZIP: keine verschlüsselten Archive.
 - Mit kostenloser Apple-ID muss die App alle 7 Tage erneuert werden.
