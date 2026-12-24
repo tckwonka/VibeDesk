@@ -5,10 +5,11 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font: 13px -apple-system, system-ui, sans-serif; }
 body { display: flex; flex-direction: column; }
 #bar { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; padding: 5px 8px; background: var(--bar); border-bottom: 1px solid var(--line); user-select: none; -webkit-user-select: none; position: relative; z-index: 5; }
-#bar button, .pop button { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; min-width: 28px; height: 28px; padding: 0 7px; }
+#bar button, .pop button { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; min-width: 27px; height: 28px; padding: 0 5px; }
+#bar svg { display: inline-block; vertical-align: -3px; } #bar small { font-size: 9px; margin-left: 2px; color: var(--dim); }
 #bar button:hover, .pop button:hover { background: var(--hot); }
 #bar button.on { background: var(--on); }
-#bar i.sep { width: 1px; height: 18px; background: var(--line); margin: 0 5px; }
+#bar i.sep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; }
 #bar select, #bar input, #find input { font: inherit; color: inherit; background: var(--cell); border: 1px solid var(--line); border-radius: 6px; height: 28px; padding: 0 6px; }
 .has { position: relative; }
 .pop { display: none; position: absolute; top: 32px; left: 0; background: var(--bar); border: 1px solid var(--line); border-radius: 9px; padding: 6px; box-shadow: 0 8px 24px #0004; z-index: 9; white-space: nowrap; }

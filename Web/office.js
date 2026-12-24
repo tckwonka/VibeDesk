@@ -88,8 +88,24 @@ const Office = (() => {
   let dirty = false;
   const touched = () => { dirty = true; post({ dirty: true }); };
   const say = (s) => post({ say: s });
+  // Symbole als Striche in einem Feld von 16 x 16. Zeichen aus der Schrift sehen je nach Geraet anders aus oder werden zu bunten Emojis.
+  const lines = (...l) => l.map(([x, y, w]) => `M${x} ${y}h${w}`).join('');
+  const ICONS = {
+    undo: 'M5.5 2.5 2.5 5.5l3 3M2.5 5.5H9a4 4 0 0 1 0 8H5', redo: 'M10.5 2.5l3 3-3 3M13.5 5.5H7a4 4 0 0 0 0 8h4',
+    left: lines([2, 3, 12], [2, 6.3, 8], [2, 9.7, 12], [2, 13, 8]), center: lines([2, 3, 12], [4, 6.3, 8], [2, 9.7, 12], [4, 13, 8]),
+    right: lines([2, 3, 12], [6, 6.3, 8], [2, 9.7, 12], [6, 13, 8]), justify: lines([2, 3, 12], [2, 6.3, 12], [2, 9.7, 12], [2, 13, 12]),
+    bullets: lines([6, 3.5, 8], [6, 8, 8], [6, 12.5, 8], [2, 3.5, 1], [2, 8, 1], [2, 12.5, 1]), numbers: lines([7, 3.5, 7], [7, 8, 7], [7, 12.5, 7]) + 'M2 2.5l1.2-.7v4M1.8 10.6c.3-1 2.2-1 2.2.2 0 .9-2.2 1.6-2.2 2.9h2.3',
+    outdent: lines([2, 3, 12], [8, 6.3, 6], [8, 9.7, 6], [2, 13, 12]) + 'M5 5.8 2.6 8 5 10.2', indent: lines([2, 3, 12], [8, 6.3, 6], [8, 9.7, 6], [2, 13, 12]) + 'M2.6 5.8 5 8l-2.4 2.2',
+    table: 'M2 3h12v10H2zM2 6.4h12M2 9.7h12M6 3v10M10 3v10', image: 'M2 3h12v10H2zM2 11l3.4-3.4L9 11l2-2 3 3M10.8 6.1v.1',
+    link: 'M6.8 9.2a2.7 2.7 0 0 0 3.8 0l2.2-2.2a2.7 2.7 0 0 0-3.8-3.8l-.9.9M9.2 6.8a2.7 2.7 0 0 0-3.8 0L3.2 9A2.7 2.7 0 0 0 7 12.8l.9-.9',
+    break: 'M3 6V2h10v4M3 10v4h10v-4M1.5 8h2M5 8h2M8.7 8h2M12.4 8h2', search: 'M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M10.3 10.3 14 14',
+    marker: 'M9.6 2.6l3.8 3.8-5.6 5H5L4.6 8.4zM2 14.2h12', clear: 'M3 3h8M7 3 5.6 10M9.5 9.5l4 4M13.5 9.5l-4 4', wrap: 'M2 3h12M2 7.5h9.5a2.4 2.4 0 0 1 0 4.8H8M9.8 10.4 8 12.3l1.8 1.9M2 12.3h3',
+    more: 'M2 5v.1M5 2.5h2v4H5zM10 2.5h2v4h-2zM3 11.5h10M10.5 9l2.5 2.5-2.5 2.5', less: 'M2 5v.1M5 2.5h2v4H5zM13 11.5H3M5.5 9 3 11.5 5.5 14', sum: 'M12.5 4V2.5h-9L8.5 8l-5 5.5h9V12', sort: 'M4.5 2.5v11M2 11l2.5 2.5L7 11M9 3h5M9 6.5h4M9 10h3M9 13.5h2',
+  };
+  const icon = (n) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[n]}"/></svg>`;
   /// Knoepfe duerfen dem Text weder Fokus noch Markierung nehmen.
   function toolbar(el, run) {
+    for (const b of el.querySelectorAll('[data-i]')) { b.innerHTML = icon(b.dataset.i) + (b.dataset.do === 'pop' ? '<small>▾</small>' : ''); b.setAttribute('aria-label', b.title); }
     el.addEventListener('mousedown', (e) => { if (!e.target.closest('input,select')) e.preventDefault(); });
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-do]');

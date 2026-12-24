@@ -24,6 +24,25 @@ final class DeskUITests: XCTestCase {
         XCTAssertEqual((text.value as? String)?.hasPrefix("Hallo Wel"), true, "Text nach App-Wechsel weg")
         shot("zurueck")
     }
+    func testSignWithFinger() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(de)", "-AppleLocale", "de_DE", "-probe-pdf", "YES"]
+        app.launch()
+        func tap(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        let sign = app.descendants(matching: .any)["Unterschreiben"].firstMatch
+        XCTAssertTrue(sign.waitForExistence(timeout: 20)); sleep(1); tap(sign)
+        let pad = app.descendants(matching: .any)["Unterschriftfeld"].firstMatch
+        XCTAssertTrue(pad.waitForExistence(timeout: 10)); sleep(1)
+        func at(_ x: Double, _ y: Double) -> XCUICoordinate { pad.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
+        at(0.2, 0.5).press(forDuration: 0.1, thenDragTo: at(0.7, 0.4)); at(0.3, 0.4).press(forDuration: 0.1, thenDragTo: at(0.6, 0.6))
+        shot("unterschrift")
+        app.buttons["Fertig"].tap(); sleep(2)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap(); sleep(1)
+        shot("unterschrieben")
+        let changed = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'nicht gesichert'")).firstMatch
+        XCTAssertTrue(changed.waitForExistence(timeout: 5), "Unterschrift nicht eingesetzt")
+    }
     private func shot(_ n: String) {
         let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a)
     }

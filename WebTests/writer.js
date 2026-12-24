@@ -75,11 +75,32 @@ const web = path.join(__dirname, '..', 'Web');
     for (const b of ['AAAA', Buffer.from('PK\x05\x06' + '\0'.repeat(18), 'latin1').toString('base64')]) assert(await page.evaluate((b) => Office.load(b).then(() => false, (e) => e.message.length > 5), b));
   });
   if (process.env.FREMD) await t('Datei aus anderem Programm', async () => { const r = await page.evaluate(async (b) => { const r = await Office.load(b); return [r.lost, doc.innerHTML]; }, fs.readFileSync(process.env.FREMD).toString('base64')); console.log(r[0], r[1].slice(0, 2500)); });
+  await t('Strg+Pos1 und Strg+Ende springen an die Raender des Dokuments', async () => {
+    for (const m of [2, 8]) {
+      await page.evaluate(() => { doc.innerHTML = '<h1>Titel</h1><ul><li>eins</li></ul><table><tr><td>a</td><td>b</td></tr></table><p>Schluss</p>'; doc.focus(); getSelection().collapse(doc.firstElementChild.firstChild, 2); });
+      await press('End', m); await type('!'); assert.equal(await page.evaluate(() => doc.lastElementChild.textContent), 'Schluss!');
+      await press('Home', m); await type('>'); assert.equal(await page.evaluate(() => doc.firstElementChild.textContent), '>Titel');
+      await press('End', m | 1); assert.match((await call('copy')).text, /^Titel[^]*Schluss!$/);
+    }
+  });
+  await t('Leiste passt im Fenster in eine Zeile, jeder Knopf zeigt etwas', async () => {
+    await page.setViewportSize({ width: 960, height: 746 });
+    const r = await page.evaluate(() => ({ h: document.getElementById('bar').offsetHeight, leer: [...document.querySelectorAll('#bar > button, #bar > .has > button')].filter((b) => !b.textContent.trim() && !b.querySelector('path')?.getBBox().width).map((b) => b.title) }));
+    await page.setViewportSize({ width: 1100, height: 760 }); assert.deepEqual(r.leer, []); assert(r.h < 45, `Höhe ${r.h}`);
+  });
+  await t('Schmales Fenster: nichts ragt heraus, beim Drucken bleibt es A4', async () => {
+    await page.setViewportSize({ width: 402, height: 560 });
+    await type('Ein langer Satz, der im schmalen Fenster umbrechen muss, statt rechts zu verschwinden.');
+    const r = await page.evaluate(() => { const g = document.createRange(); g.selectNodeContents(doc); return [document.getElementById('desk').scrollWidth <= innerWidth, g.getBoundingClientRect().right <= innerWidth]; });
+    // Ein Bild darf beim Sichern im schmalen Fenster nicht schrumpfen
+    const size = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 500; c.height = 250; doc.innerHTML = `<p><img src="${c.toDataURL()}"></p>`; await doc.querySelector('img').decode(); const seen = doc.querySelector('img').offsetWidth; await Office.load(await Office.save()); const i = doc.querySelector('img'); await i.decode(); doc.classList.add('a4'); const w = i.offsetWidth; doc.classList.remove('a4'); return [seen < 400, Math.round(w)]; });
+    await page.setViewportSize({ width: 1100, height: 760 }); assert.deepEqual(r, [true, true]); assert.deepEqual(size, [true, 500]);
+  });
   await t('Tempo: langes Dokument', async () => {
     await page.evaluate(() => { doc.innerHTML = Array.from({ length: 3000 }, (_, i) => `<p>Absatz ${i} mit etwas <b>fettem</b> Text, damit die Zeile gefüllt ist und umbricht.</p>`).join(''); });
     const t0 = Date.now(), b = await page.evaluate(() => Office.save()), t1 = Date.now(); await page.evaluate((b) => Office.load(b), b); const t2 = Date.now();
     await press('End', 8); const a = Date.now(); await type('abcdefghij'); console.log(`  Sichern ${t1 - t0} ms, Öffnen ${t2 - t1} ms, Taste ${(Date.now() - a) / 10} ms`); assert(t1 - t0 < 8000 && t2 - t1 < 8000);
   });
-  if (process.env.OUT) { await page.goto('file://' + path.join(web, 'writer.html')); await type('Bild'); await page.screenshot({ path: path.join(process.env.OUT, 'writer.png') }); }
+  if (process.env.OUT) for (const [w, h] of [[960, 746], [402, 560]]) { await page.setViewportSize({ width: w, height: h }); await page.goto('file://' + path.join(web, 'writer.html')); await type('Bild'); await page.screenshot({ path: path.join(process.env.OUT, `writer-${w}.png`) }); }
   await browser.close(); console.log(`${n - failed} von ${n} bestanden`); if (failed) process.exitCode = 1;
 })();

@@ -8,16 +8,16 @@
 @media print { html, body { display: block; height: auto; overflow: visible; background: #fff; color: #000; } #bar, #line, #area, #tabs { display: none !important; } #print { display: table; border-collapse: collapse; font: 11px Arial, sans-serif; zoom: .9375; } #print td { border: 1px solid #bbb; padding: 2px 5px; vertical-align: top; } #print tr { break-inside: avoid; } }
 </style></head><body>
 <div id="bar">
- <button data-do="undo" title="Rückgängig">↶</button><button data-do="redo" title="Wiederholen">↷</button><i class="sep"></i>
+ <button data-do="undo" data-i="undo" title="Rückgängig"></button><button data-do="redo" data-i="redo" title="Wiederholen"></button><i class="sep"></i>
  <button data-do="b" title="Fett"><b>F</b></button><button data-do="i" title="Kursiv"><i>K</i></button><button data-do="u" title="Unterstrichen"><u>U</u></button>
- <span class="has"><button data-do="pop" title="Textfarbe">A<span style="color:#c0392b">▂</span></button><div class="pop colors" data-kind="color"></div></span><span class="has"><button data-do="pop" title="Zellfarbe">🖍</button><div class="pop colors" data-kind="fill"></div></span><i class="sep"></i>
- <button data-do="align" data-v="left" title="Links">⇤</button><button data-do="align" data-v="center" title="Mitte">↔</button><button data-do="align" data-v="right" title="Rechts">⇥</button><button data-do="wrap" title="Zeilenumbruch">↩</button><i class="sep"></i>
+ <span class="has"><button data-do="pop" title="Textfarbe">A<span style="color:#c0392b">▂</span></button><div class="pop colors" data-kind="color"></div></span><span class="has"><button data-do="pop" data-i="marker" title="Zellfarbe"></button><div class="pop colors" data-kind="fill"></div></span><i class="sep"></i>
+ <button data-do="align" data-v="left" data-i="left" title="Links"></button><button data-do="align" data-v="center" data-i="center" title="Mitte"></button><button data-do="align" data-v="right" data-i="right" title="Rechts"></button><button data-do="wrap" data-i="wrap" title="Zeilenumbruch"></button><i class="sep"></i>
  <span class="has"><button data-do="pop" title="Zahlenformat">123 ▾</button><div class="pop"><button data-do="fmt" data-v="">Standard</button><button data-do="fmt" data-v="#,##0.00">1.234,50</button><button data-do="fmt" data-v="#,##0">1.235</button><button data-do="fmt" data-v='#,##0.00 "€"'>1.234,50 €</button><button data-do="fmt" data-v="0%">12 %</button><button data-do="fmt" data-v="0.00%">12,34 %</button><button data-do="fmt" data-v="dd.mm.yyyy">24.12.2026</button><button data-do="fmt" data-v="hh:mm">14:30</button><button data-do="fmt" data-v="@">Text</button></div></span>
- <button data-do="more" title="Mehr Nachkommastellen">,0→</button><button data-do="less" title="Weniger Nachkommastellen">←,0</button><i class="sep"></i>
- <button data-do="sum" title="Summe">Σ</button>
- <span class="has"><button data-do="pop" title="Zeilen und Spalten">▦ ▾</button><div class="pop"><button data-do="insRow">Zeile darüber einfügen</button><button data-do="insCol">Spalte links einfügen</button><button data-do="delRow">Zeilen löschen</button><button data-do="delCol">Spalten löschen</button><button data-do="merge">Zellen verbinden oder trennen</button><button data-do="freeze">Bis hier fixieren oder lösen</button></div></span>
- <span class="has"><button data-do="pop" title="Sortieren">A↓Z ▾</button><div class="pop"><button data-do="sort" data-v="1">Aufsteigend nach dieser Spalte</button><button data-do="sort" data-v="-1">Absteigend nach dieser Spalte</button></div></span>
- <button data-do="find" title="Suchen">🔍</button>
+ <button data-do="more" data-i="more" title="Mehr Nachkommastellen"></button><button data-do="less" data-i="less" title="Weniger Nachkommastellen"></button><i class="sep"></i>
+ <button data-do="sum" data-i="sum" title="Summe"></button>
+ <span class="has"><button data-do="pop" data-i="table" title="Zeilen und Spalten"></button><div class="pop"><button data-do="insRow">Zeile darüber einfügen</button><button data-do="insCol">Spalte links einfügen</button><button data-do="delRow">Zeilen löschen</button><button data-do="delCol">Spalten löschen</button><button data-do="merge">Zellen verbinden oder trennen</button><button data-do="freeze">Bis hier fixieren oder lösen</button></div></span>
+ <span class="has"><button data-do="pop" data-i="sort" title="Sortieren"></button><div class="pop"><button data-do="sort" data-v="1">Aufsteigend nach dieser Spalte</button><button data-do="sort" data-v="-1">Absteigend nach dieser Spalte</button></div></span>
+ <button data-do="find" data-i="search" title="Suchen"></button>
 </div>
 <div id="line"><span id="name">A1</span><input id="fx" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
 <div id="area"><canvas id="grid"></canvas><div id="view"><div id="size"></div></div><textarea id="cell" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>

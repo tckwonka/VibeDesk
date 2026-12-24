@@ -89,3 +89,12 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Der hängende Download aus dem vorigen Lauf trat nicht wieder auf. Die Ursache bleibt offen.
 - Tempo mit Monitor: Zeiger Median 0,9 ms, Taste Median 7,2 ms.
 - Konsequenz: Der Test wiederholt ein nicht gemeldetes Anstecken jetzt, verlangt aber weiter fünf belegte Wechsel.
+
+## 24.12.2026 · Mängel aus den Testbildern
+
+- Bilder und vphone zu Lauf 51634470802, geprüft auf dem Windows-PC: Die IPA startet auf dem emulierten iPhone (iOS 27.0.1), „Suche öffnen“ nach 18,2 s, nach 30 s noch vorn, Gegenprobe am Home-Bildschirm bestanden. Bedienung und echte Signatur sind damit nicht geprüft.
+- Strg+Ende und Strg+Pos1 sprangen nur ans Zeilenende. Das war ein Fehler in der App, nicht im Test. Jetzt geht es an den Rand des Dokuments, in Webseiten ebenso.
+- Schreiben und Tabellen hatten Schriftzeichen als Symbole, teils bunte Emojis. Jetzt eigene Strichsymbole. Die Leiste passt bei 960 Punkten Breite in eine Zeile.
+- Im schmalen Fenster ragte die A4-Seite heraus. Jetzt läuft der Text in Fensterbreite um, Datei und PDF bleiben A4.
+- Eigener Test, lokal: Schreiben 14 von 14 in WebKit, 15 von 15 in Chromium. Tabellen und Browser-Steuerung unverändert bestanden.
+- Neu im Selbsttest, auf dem Mac noch nicht gelaufen: PDF-Formular, Seiten ordnen, Unterschrift mit dem Finger.

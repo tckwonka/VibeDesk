@@ -648,7 +648,7 @@ final class SignatureController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .light; view.backgroundColor = .white
-        pad.backgroundColor = .white; pad.contentMode = .redraw; pad.accessibilityIdentifier = "Unterschriftfeld"
+        pad.backgroundColor = .white; pad.contentMode = .redraw; pad.isAccessibilityElement = true; pad.accessibilityIdentifier = "Unterschriftfeld"
         func b(_ t: String, _ a: @escaping () -> Void) -> UIButton { UIButton(configuration: .plain(), primaryAction: UIAction(title: t) { _ in a() }) }
         let row = UIStackView(arrangedSubviews: [
             b("Abbrechen") { [weak self] in self?.finish(nil) }, b("Leeren") { [weak self] in self?.pad.strokes = [] },

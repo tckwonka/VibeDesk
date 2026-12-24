@@ -634,7 +634,8 @@
       return;
     }
     if (hasOffsets(el)) { moveInControl(el, p, fwd, vertical, ext); return; }
-    const unit = p.k === 'Home' || p.k === 'End' || (p.m & META && !vertical) ? 'lineboundary' : p.m & META ? 'documentboundary' : p.m & ALT ? (vertical ? 'paragraph' : 'word') : vertical ? 'line' : 'character';
+    const ends = p.k === 'Home' || p.k === 'End', all = ends ? p.m & (META | CTRL) : vertical && p.m & META; // Strg+Ende wie am PC
+    const unit = all ? 'documentboundary' : ends || p.m & META ? 'lineboundary' : p.m & ALT ? (vertical ? 'paragraph' : 'word') : vertical ? 'line' : 'character';
     const sel = getSelection();
     if (!ext && !sel.isCollapsed && unit === 'character') { if (fwd) sel.collapseToEnd(); else sel.collapseToStart(); return; }
     sel.modify(ext ? 'extend' : 'move', fwd ? 'forward' : 'backward', unit);
@@ -653,7 +654,7 @@
       if (!fwd && ny < el.getBoundingClientRect().top - el.scrollTop) f = 0;
     } else {
       S.goalX = null;
-      if (vertical) f = fwd ? v.length : 0;
+      if (vertical || (p.m & (META | CTRL) && (p.k === 'Home' || p.k === 'End'))) f = fwd ? v.length : 0;
       else if (line) {
         if (fwd) { const i = v.indexOf('\n', f); f = i < 0 ? v.length : i; } else f = v.lastIndexOf('\n', f - 1) + 1;
         if (f === 0 && !fwd && el.selectionStart === 0) f = 0;

@@ -28,6 +28,13 @@ import PDFKit
             }
         }
     }
+    /// `-probe-pdf YES` oeffnet ein leeres PDF, damit der Beruehrungstest darin unterschreiben kann.
+    static func openSample() {
+        guard UserDefaults.standard.bool(forKey: "probe-pdf") else { return }
+        Signature.remove(); let u = FileStore.free("Leer.pdf", in: FileStore.documents)
+        try? UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).writePDF(to: u) { $0.beginPage() }
+        FilesContent.open(u, in: d)
+    }
     nonisolated static func run() { watchForHangs(); Task { @MainActor in if let visits { await visit(visits) } else { await all() } } }
     private static func log(_ s: String) { print("DESKTEST " + s); fflush(stdout) }
     private static func wait(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
@@ -341,6 +348,29 @@ import PDFKit
             log("INFO PDF-Anmerkungen " + p.annotations.map { "\($0.type ?? "?") \(Int($0.bounds.minX)),\(Int($0.bounds.minY)) \(Int($0.bounds.width))x\(Int($0.bounds.height))" }.joined(separator: " | "))
             for t in ["Highlight", "FreeText", "Ink"] where !p.annotations.contains(where: { $0.type?.contains(t) == true }) { throw Miss(s: "\(t) fehlt in der Datei") }
             try same(again.pageCount, 2, "Seiten"); d.requestClose(o.windowID); if d.hasDialog { throw Miss(s: "fragt trotz Sichern") }
+        }
+        await check("PDF: Formular ausfüllen, Seiten ordnen") {
+            let u = FileStore.documents.appendingPathComponent("Formular.pdf")
+            let raw = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { c in for t in ["Antrag", "Rückseite"] { c.beginPage(); (t as NSString).draw(at: CGPoint(x: 80, y: 60), withAttributes: [.font: UIFont.systemFont(ofSize: 20)]) } }
+            guard let blank = PDFDocument(data: raw), let first = blank.page(at: 0) else { throw Miss(s: "Vorlage fehlt") }
+            let name = PDFAnnotation(bounds: CGRect(x: 80, y: 660, width: 200, height: 24), forType: .widget, withProperties: nil); name.widgetFieldType = .text; name.fieldName = "Name"; name.font = .systemFont(ofSize: 12)
+            let tick = PDFAnnotation(bounds: CGRect(x: 80, y: 610, width: 24, height: 24), forType: .widget, withProperties: nil); tick.widgetFieldType = .button; tick.widgetControlType = .checkBoxControl; tick.fieldName = "Ja"; tick.buttonWidgetStateString = "Ja"
+            first.addAnnotation(name); first.addAnnotation(tick); guard blank.write(to: u) else { throw Miss(s: "Vorlage nicht gesichert") }
+            FilesContent.open(u, in: d); guard let o = d.front as? PdfContent, let doc = o.document, let page = doc.page(at: 0) else { throw Miss(s: "PDF-Fenster fehlt") }
+            await wait(0.6)
+            func field(_ n: String) -> PDFAnnotation? { page.annotations.first { $0.fieldName == n } }
+            for n in ["Name", "Ja"] {
+                guard let a = field(n), let r = o.view.place(a.bounds, on: page) else { throw Miss(s: "Feld \(n) fehlt") }
+                await click(o.view.convert(CGPoint(x: r.midX, y: r.midY), to: d)); if n == "Name" { type("Erika"); key("Enter"); await wait(0.1) }
+            }
+            try same(field("Name")?.widgetStringValue, "Erika", "Textfeld"); try same(field("Ja")?.buttonWidgetState == .onState, true, "Haken")
+            func menu(_ s: String) throws { guard let i = o.menus.flatMap(\.items).first(where: { $0.title == s }), i.isEnabled else { throw Miss(s: "Menü \(s)") }; i.action() }
+            try menu("Nach rechts drehen"); try same(page.rotation, 90, "Drehung"); try menu("Nach hinten schieben"); try same(doc.page(at: 1) === page, true, "Reihenfolge")
+            try menu("Seite löschen"); try same(doc.pageCount, 1, "Seiten"); key("z", .command); try same(doc.pageCount, 2, "Rückgängig")
+            key("s", .command); try await until("gesichert") { o.title == "Formular.pdf" }
+            guard let again = PDFDocument(url: u), let p = again.page(at: 1) else { throw Miss(s: "gesichertes PDF nicht lesbar") }
+            try same(p.annotations.first { $0.fieldName == "Name" }?.widgetStringValue, "Erika", "Textfeld in der Datei"); try same(p.annotations.first { $0.fieldName == "Ja" }?.buttonWidgetState == .onState, true, "Haken in der Datei"); try same(p.rotation, 90, "Drehung in der Datei")
+            d.requestClose(o.windowID); if d.hasDialog { throw Miss(s: "fragt trotz Sichern") }
         }
         await check("Notizen: schreiben, automatisch gesichert") {
             d.open(.notes); key("n", .command); type("Einkauf"); key("Enter"); type("Milch"); await wait(1.2)

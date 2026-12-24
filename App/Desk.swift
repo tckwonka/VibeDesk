@@ -84,6 +84,9 @@ final class Desk: NSObject {
         if SelfTest.isRequested { SelfTest.run(); return }
         #endif
         desktop.restore(try? Data(contentsOf: sessionURL))
+        #if DEBUG
+        SelfTest.openSample()
+        #endif
     }
     func save() { if isStarted, let d = desktop.save() { try? d.write(to: sessionURL, options: .atomic) } }
 

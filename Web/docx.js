@@ -177,8 +177,10 @@ const Docx = (() => {
   async function write(root) {
     const media = [], rel = [['rId1', 'styles', 'styles.xml'], ['rId2', 'numbering', 'numbering.xml']], lists = [], parts = [];
     const link = (u) => { const id = 'rId' + (rel.length + 1); rel.push([id, 'hyperlink', u, true]); return id; };
+    // Im schmalen Fenster sind Bilder kleiner zu sehen. In die Datei gehoert die Groesse auf der A4-Seite
+    root.classList.add('a4'); const k = root.getBoundingClientRect().width / root.offsetWidth || 1, boxes = new Map([...root.querySelectorAll('img')].map((i) => [i, i.getBoundingClientRect()])); root.classList.remove('a4');
     const picture = async (img) => {
-      const box = img.getBoundingClientRect(), k = root.getBoundingClientRect().width / root.offsetWidth || 1;
+      const box = boxes.get(img) || img.getBoundingClientRect();
       let m = /^data:image\/(png|jpeg|gif);base64,(.*)$/.exec(img.src);
       if (!m) { // Word kennt nicht jedes Format, darum als PNG
         const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
