@@ -131,3 +131,11 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Messung: Der Mac hatte im Test eine Last um 447 und stand dreimal 8 bis 13 s, auch für ein Hilfsprogramm außerhalb der App. Geschlossene Webseiten bleiben nicht im Speicher, übrig war eine.
 - Einordnung: Stehende Macs gibt es also. Warum die langen Pausen unter iOS 27 immer im selben Test lagen, ist damit nicht erklärt. Offen bleibt auch der dort nicht begonnene Download.
 - Konsequenz: `test.sh` wartet jetzt, bis die Last gesunken ist. Der nächste Lauf mit xcode-27 trägt dieselben Messungen.
+
+## 25.12.2026 · Unterschrift mit dem Finger war abgeschnitten
+
+- Die Testbilder aus Lauf 51755591969 zeigen nur die Anfänge der Striche, rund 7 statt 50 % der Breite, obwohl der Test bestand. Er prüfte nur, dass überhaupt etwas im PDF landet.
+- Vermutete Ursache: Das Zeichenfeld lag in einem Blatt, dessen Wischgeste zum Schließen die Berührung übernimmt.
+- Konsequenz: Das Feld füllt jetzt den Bildschirm. Der Test misst die Breite der Striche und muss bei abgebrochenen scheitern. Auf dem Mac noch nicht gelaufen.
+- Dazu: Hinweise erscheinen unten rechts statt über den Fensterknöpfen und verschwinden, sobald die Unterschrift sitzt.
+- Auf dem emulierten iPhone (vphone) startet die IPA dieses Laufs und bleibt nach 30 s vorn. Bedient wurde sie dort nicht.

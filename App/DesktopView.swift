@@ -362,11 +362,13 @@ final class DesktopView: UIView {
         dismissMenu()
         d.frame = bounds; insertSubview(d, belowSubview: pointerView); dialog = d
     }
+    func unsay() { toast?.removeFromSuperview(); toast = nil }
+    /// Unten rechts, oben laegen Hinweise ueber den Fensterknoepfen
     func say(_ s: String, action: (String, () -> Void)? = nil) {
         toast?.removeFromSuperview()
         let v = ToastView(s, action: action)
         let size = v.intrinsicContentSize
-        v.frame = CGRect(x: bounds.width - size.width - 14, y: Self.menuBar + 12, width: size.width, height: size.height)
+        v.frame = CGRect(x: bounds.width - size.width - 14, y: bounds.height - Self.dockHeight - 16 - size.height, width: size.width, height: size.height)
         overlay.addSubview(v); toast = v
         DispatchQueue.main.asyncAfter(deadline: .now() + (action == nil ? 4 : 8)) { [weak self, weak v] in v?.removeFromSuperview(); if self?.toast === v { self?.toast = nil } }
     }

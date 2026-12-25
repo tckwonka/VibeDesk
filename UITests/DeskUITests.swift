@@ -37,6 +37,10 @@ final class DeskUITests: XCTestCase {
         func at(_ x: Double, _ y: Double) -> XCUICoordinate { pad.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)) }
         at(0.2, 0.5).press(forDuration: 0.1, thenDragTo: at(0.7, 0.4)); at(0.3, 0.4).press(forDuration: 0.1, thenDragTo: at(0.6, 0.6))
         shot("unterschrift")
+        // Gezogen wurden 50 und 30 Prozent der Breite. Bricht iOS die Beruehrung ab, bleiben nur kurze Anfaenge
+        let widths = (pad.value as? String ?? "").components(separatedBy: ", ").compactMap { Int($0.replacingOccurrences(of: " %", with: "")) }
+        XCTAssertEqual(widths.count, 2, "Striche: \(widths)")
+        XCTAssertGreaterThanOrEqual(widths.first ?? 0, 44, "Erster Strich abgebrochen: \(widths)"); XCTAssertGreaterThanOrEqual(widths.last ?? 0, 25, "Zweiter Strich abgebrochen: \(widths)")
         app.buttons["Fertig"].tap(); sleep(2)
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap(); sleep(1)
         shot("unterschrieben")

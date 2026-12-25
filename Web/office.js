@@ -106,7 +106,7 @@ const Office = (() => {
   const icon = (n) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[n]}"/></svg>`;
   /// Knoepfe duerfen dem Text weder Fokus noch Markierung nehmen.
   function toolbar(el, run) {
-    for (const b of el.querySelectorAll('[data-i]')) { b.innerHTML = icon(b.dataset.i) + (b.dataset.do === 'pop' ? '<small>▾</small>' : ''); b.setAttribute('aria-label', b.title); }
+    for (const b of el.querySelectorAll('[data-i]')) { b.innerHTML = icon(b.dataset.i) + (b.dataset.do === 'pop' ? '<svg class="down" width="7" height="7" viewBox="0 0 8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 2.5l3 3 3-3"/></svg>' : ''); b.setAttribute('aria-label', b.title); }
     el.addEventListener('mousedown', (e) => { if (!e.target.closest('input,select')) e.preventDefault(); });
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-do]');

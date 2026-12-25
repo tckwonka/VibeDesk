@@ -339,7 +339,7 @@ final class PdfContent: DeskContent {
         redo(); undos.append(Step(page: page, undo: undo, redo: redo)); redos = []; touched(page)
     }
     private func touched(_ page: PDFPage?) {
-        changes += 1; isDirty = true
+        changes += 1; isDirty = true; desktop?.unsay()
         if let page { pages.refresh(page) } else { pages.selection = nil; clearHits(); pages.relayout() }
         draftTimer?.invalidate()
         draftTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: false) { [weak self] _ in self?.writeDraft() }
@@ -630,7 +630,11 @@ struct Signature: Codable {
 /// Flaeche auf dem iPhone, auf der mit dem Finger unterschrieben wird.
 final class SignatureController: UIViewController {
     private final class Pad: UIView {
-        var strokes: [[CGPoint]] = [] { didSet { setNeedsDisplay() } }
+        var strokes: [[CGPoint]] = [] { didSet {
+            setNeedsDisplay()
+            // Breite je Strich in Prozent des Felds, daran erkennt der Beruehrungstest abgebrochene Striche
+            accessibilityValue = strokes.map { (s: [CGPoint]) -> String in let x = s.map(\.x); return "\(Int(((x.max() ?? 0) - (x.min() ?? 0)) / max(1, bounds.width) * 100)) %" }.joined(separator: ", ")
+        } }
         override func touchesBegan(_ t: Set<UITouch>, with e: UIEvent?) { if let p = t.first?.location(in: self) { strokes.append([p]) } }
         override func touchesMoved(_ t: Set<UITouch>, with e: UIEvent?) {
             guard let f = t.first, !strokes.isEmpty else { return }
@@ -643,7 +647,10 @@ final class SignatureController: UIViewController {
         }
     }
     private let pad = Pad(), done: (Signature?) -> Void
-    init(_ done: @escaping (Signature?) -> Void) { self.done = done; super.init(nibName: nil, bundle: nil); isModalInPresentation = true }
+    init(_ done: @escaping (Signature?) -> Void) { self.done = done; super.init(nibName: nil, bundle: nil)
+        // Als Blatt bricht iOS die Striche ab: Die Wischgeste zum Schliessen nimmt dem Feld die Beruehrung weg
+        modalPresentationStyle = .overFullScreen
+    }
     required init?(coder: NSCoder) { fatalError() }
     override func viewDidLoad() {
         super.viewDidLoad()
