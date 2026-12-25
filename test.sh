@@ -27,27 +27,35 @@ xcodebuild -project VibeDesk.xcodeproj -scheme VibeDesk -configuration Debug -de
 APP="$DD/Build/Products/Debug-iphonesimulator/VibeDesk.app"; ID=io.github.vibeiosx.desk
 xcrun simctl boot "$UDID" 2>/dev/null; xcrun simctl bootstatus "$UDID" >/dev/null
 xcrun simctl install "$UDID" "$APP"
-python3 WebTests/server.py & SERVER=$!; trap 'kill $SERVER' EXIT
+python3 WebTests/server.py 2> "$OUT/server.log" & SERVER=$!
+# Alle 2 s der Zustand des Macs. Eine Luecke hier heisst, dass der ganze Rechner stand und nicht die App.
+( while :; do P=$(pgrep -f 'VibeDesk.app/VibeDesk' | head -1); echo "$(date +%T) App $(ps -o stat=,%cpu=,rss= -p "${P:-0}" | xargs) | WebContent $(ps -axo rss=,comm= | awk '/WebContent/{n++; s+=$1} END{print n+0, int(s/1024) " MB"}') | $(sysctl -n vm.swapusage | awk '{print "Swap " $6}') | $(memory_pressure -Q 2>/dev/null | awk '/free/{print "frei " $NF}') | Last $(sysctl -n vm.loadavg | awk '{print $2}')"; sleep 2; done ) > "$OUT/rechner.log" 2>/dev/null & WATCH=$!
+trap 'kill $SERVER $WATCH' EXIT
 screen() { xcrun simctl io "$UDID" screenConfig --display=external "$@"; }
 shot() { xcrun simctl io "$UDID" screenshot --display="$2" "$OUT/$1.png" >/dev/null 2>&1; }
 selftest() { # name
   xcrun simctl launch --console-pty --terminate-running-process "$UDID" $ID -selftest http://localhost:8791/ > "$OUT/selbsttest-$1.log" 2>&1 &
-  ( for _ in $(seq 600); do # steht die Oberflaeche, einmal festhalten, woran
-      grep -qa "DESKTEST STEHT" "$OUT/selbsttest-$1.log" && { sample "$(pgrep -f 'VibeDesk.app/VibeDesk' | head -1)" 2 -file "$OUT/steht-$1.txt" >/dev/null 2>&1; break; }
+  ( N=0; Q=0; for _ in $(seq 900); do # steht die Oberflaeche oder kommt 12 s lang nichts, einmal festhalten, woran
+      M=$(wc -c < "$OUT/selbsttest-$1.log"); [ "$M" = "$N" ] && Q=$((Q + 1)) || Q=0; N=$M
+      { [ $Q -ge 24 ] || grep -qa "DESKTEST STEHT" "$OUT/selbsttest-$1.log"; } && { date +%T > "$OUT/steht-$1-um.txt"; sample "$(pgrep -f 'VibeDesk.app/VibeDesk' | head -1)" 2 -file "$OUT/steht-$1.txt" >/dev/null 2>&1; break; }
       grep -qa "DESKTEST FERTIG" "$OUT/selbsttest-$1.log" && break; sleep 0.5
     done ) &
-  for _ in $(seq 150); do grep -q "DESKTEST FERTIG" "$OUT/selbsttest-$1.log" && break; sleep 2; done
+  for _ in $(seq 220); do grep -q "DESKTEST FERTIG" "$OUT/selbsttest-$1.log" && break; sleep 2; done
   grep -aE "DESKTEST (PASS|FAIL|INFO|MESSUNG|FERTIG|STAND)" "$OUT/selbsttest-$1.log" | sed "s/^/[$1] /"
-  [ -f "$OUT/steht-$1.txt" ] && { echo "[$1] DESKTEST INFO Oberflaeche stand hier:"; sed -n '/Call graph/,/^$/p' "$OUT/steht-$1.txt" | head -45 | cut -c1-200 | sed 's/^/DESKTEST | /'; }
+  [ -f "$OUT/steht-$1.txt" ] && { echo "[$1] DESKTEST INFO Stillstand, aufgenommen um $(cat "$OUT/steht-$1-um.txt"):"; sed -n '/Call graph/,/^$/p' "$OUT/steht-$1.txt" | head -45 | cut -c1-200 | sed 's/^/DESKTEST | /'; }
   grep -q "DESKTEST FERTIG" "$OUT/selbsttest-$1.log" || { echo "[$1] FAIL Selbsttest nicht fertig geworden"; RC=1; }
   grep -qa "DESKTEST FAIL" "$OUT/selbsttest-$1.log" && RC=1
 }
+rechner() { # zeigt Luecken ueber 6 s und den schlimmsten Stand
+  awk -v OFS=" " '{split($1,t,":"); n=t[1]*3600+t[2]*60+t[3]; if (l && n-l>6) print "INFO Mac stand " n-l " s vor " $1; l=n}' "$OUT/rechner.log"
+  echo "INFO Mac zuletzt: $(tail -1 "$OUT/rechner.log")"
+}
 stand() { grep -a "DESKTEST LAGE" "$OUT/selbsttest-monitor.log" | tail -1 | tr -d '\r'; }
-selftest iphone; shot iphone internal
+selftest iphone; rechner; shot iphone internal
 xcrun simctl terminate "$UDID" $ID; sleep 2
 [ -n "$FLAGS" ] || { echo "SKIPPED Monitor und Beruehrung: nur mit Xcode 27"; exit $RC; } # aeltere Simulatoren schalten keinen Monitor
 screen power on; screen geometry 1920x1080; sleep 20 # der erste Monitor braucht im Simulator am laengsten
-selftest monitor; shot monitor external; shot monitor-iphone internal
+selftest monitor; rechner; shot monitor external; shot monitor-iphone internal
 [[ "$(stand)" == *Monitor* ]] && echo "PASS Monitor zeigt den Desktop" || { [[ "$(stand)" == *"Bildschirme 1 "* ]] && echo "BLOCKED Start mit Monitor: Der Simulator meldet der App keinen" || echo "FAIL Monitor: $(stand)"; RC=1; }
 WINDOWS=$(stand | sed 's/.*Fenster \([0-9]*\).*/\1/')
 # Wartet bis zu 30 s, dass die App den gewuenschten Bildschirm und alle Fenster meldet

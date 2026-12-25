@@ -18,7 +18,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def log_message(self, *a): pass
+    def log_message(self, f, *a): print(self.log_date_time_string(), self.server.server_port, f % a, file=sys.stderr, flush=True)
 
 
 http.server.ThreadingHTTPServer.request_queue_size = 128  # die voreingestellten 5 waren bei parallelen Anfragen knapp

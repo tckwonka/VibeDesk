@@ -284,7 +284,7 @@ extension BrowserContent: WKNavigationDelegate, WKUIDelegate {
     }
     func webView(_ w: WKWebView, decidePolicyFor r: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
         let http = r.response as? HTTPURLResponse
-        if r.isForMainFrame, http?.value(forHTTPHeaderField: "Content-Disposition")?.lowercased().hasPrefix("attachment") == true || !r.canShowMIMEType { decisionHandler(.download); return }
+        if r.isForMainFrame, http?.value(forHTTPHeaderField: "Content-Disposition")?.lowercased().hasPrefix("attachment") == true || !r.canShowMIMEType { Downloads.shared.answered(); decisionHandler(.download); return }
         if r.isForMainFrame { lastType[ObjectIdentifier(w)] = r.response.mimeType }
         decisionHandler(.allow)
     }
@@ -324,6 +324,7 @@ final class Downloads: NSObject, WKDownloadDelegate {
     static let shared = Downloads()
     /// Letzter Schritt, fuer den Selbsttest
     private(set) var state = "nie begonnen"
+    func answered() { state = "Antwort da" }
     private var running: [ObjectIdentifier: (WKDownload, URL)] = [:]
     func download(_ d: WKDownload, decideDestinationUsing r: URLResponse, suggestedFilename n: String, completionHandler: @escaping (URL?) -> Void) {
         let u = FileStore.free(n, in: FileStore.downloads)

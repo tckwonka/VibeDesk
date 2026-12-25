@@ -346,6 +346,8 @@ final class WebHub: NSObject, WKScriptMessageHandler {
     }
     var onFullscreen: ((WKWebView, Bool) -> Void)?
     func add(_ s: WebSurface) { surfaces.add(s) }
+    /// Fuer den Selbsttest: Geschlossene Seiten duerfen nicht uebrig bleiben
+    var count: Int { surfaces.allObjects.count }
     func surface(_ w: WKWebView?) -> WebSurface? { surfaces.allObjects.first { $0.webView === w } }
 
     func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage) {

@@ -24,10 +24,13 @@ import PDFKit
                     answered.wait()
                     print(String(format: "DESKTEST STAND %.1f s", CACurrentMediaTime() - t)); fflush(stdout)
                 }
-                Thread.sleep(forTimeInterval: 0.25)
+                // Auch dieser Faden stand: Dann hat das System die ganze App angehalten
+                let s = Date(); Thread.sleep(forTimeInterval: 0.25); let gap = Date().timeIntervalSince(s)
+                if gap > 3 { print(String(format: "DESKTEST INFO Ganze App angehalten: %.0f s bis %@", gap, clock())); fflush(stdout) }
             }
         }
     }
+    nonisolated private static func clock() -> String { let f = DateFormatter(); f.dateFormat = "HH:mm:ss"; return f.string(from: Date()) }
     /// `-probe-pdf YES` oeffnet ein leeres PDF, damit der Beruehrungstest darin unterschreiben kann.
     static func openSample() {
         guard UserDefaults.standard.bool(forKey: "probe-pdf") else { return }
@@ -46,7 +49,7 @@ import PDFKit
             await wait(0.05)
             let now = CACurrentMediaTime(), gap = now - last
             last = now
-            if gap > 5 { log(String(format: "INFO Pause von %.0f s beim Warten auf: %@", gap, what)) }
+            if gap > 5 { log(String(format: "INFO Pause von %.0f s bis %@ beim Warten auf: %@", gap, clock(), what)) }
         }
         // Haelt der Rechner den Simulator an, ist die Zeit um, ohne dass die App rechnen durfte. Einmal zaehlt es noch.
         if await f() { return }
@@ -328,7 +331,7 @@ import PDFKit
             for w in d.stack.windows where w.app == "writer" { d.raise(w.id); d.requestClose(w.id); await wait(0.1); guard let b = find("Verwerfen") else { throw Miss(s: "Knopf Verwerfen fehlt") }; await click(b.convert(CGPoint(x: b.bounds.midX, y: b.bounds.midY), to: d)); await wait(0.2) }
         }
         await check("Schreiben: Entwurf übersteht das Beenden") {
-            let o = try await office(.writer); type("ungesichert"); try await until("Entwurf", 15) { o.payload["draft"].map { FileManager.default.fileExists(atPath: FileStore.drafts.appendingPathComponent($0).path) } ?? false }
+            let o = try await office(.writer); type("ungesichert"); try await until("Seite antwortet") { o.web.isIdle }; await wait(4); try await until("Entwurf", 15) { o.payload["draft"].map { FileManager.default.fileExists(atPath: FileStore.drafts.appendingPathComponent($0).path) } ?? false }
             let p = o.payload, copy = FileStore.drafts.appendingPathComponent("probe"); try? FileManager.default.removeItem(at: copy); try FileManager.default.copyItem(at: FileStore.drafts.appendingPathComponent(p["draft"]!), to: copy)
             d.requestClose(d.stack.front!.id); if !d.hasDialog { throw Miss(s: "fragt nicht nach") }; key("Escape")
             d.open(.writer, payload: ["draft": "probe"]); let q = try await office(nil); try same(await ask(q, "doc.innerText.trim()"), "ungesichert")
@@ -417,6 +420,7 @@ import PDFKit
             d.restore(data); try same(d.stack.windows.count, n)
             try await until("Browser lädt wieder", 60, { "\(d.stack.windows.map(\.app)) \(web.url?.path ?? "ohne Adresse") lädt \(web.isLoading)" }) { !web.isLoading && web.url != nil }
         }
+        log("INFO Webseiten im Speicher: \(WebHub.shared.count), Fenster \(d.stack.windows.count)")
         await speed()
         log("FERTIG")
         await wait(1); FileStore.changed()

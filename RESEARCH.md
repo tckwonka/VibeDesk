@@ -117,3 +117,10 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Die Seite sammelt Wörter, `UITextChecker` von iOS prüft sie auf dem Gerät, die Seite unterstreicht mit der CSS Custom Highlight API. Der Text im Dokument bleibt dabei unverändert, nichts geht ins Netz.
 - Eigener Test, lokal: 16 von 16 in Chromium und in WebKit, dort mit nachgestelltem Prüfer. Den echten Prüfer testet erst der Mac-Lauf. Welche Wörterbücher ein iPhone mitbringt, ist nicht gemessen.
 - Der Lauf vom 25.12., 4 Uhr, bekam keinen Mac.
+
+## 25.12.2026 · Mac-Lauf mit allen neuen Teilen, offene Pause
+
+- Lauf [51755591969](https://github.com/tckwonka/VibeDesk/actions/runs/51755591969), Commit 623f888, iPhone 18 Pro iOS 27.2 im Simulator, Ergebnis **failure**. Bestanden: Diagramm und Rahmenlinien nach dem Öffnen, Seitenzahl im PDF, Rechtschreibung mit den Wörterbüchern de_DE und en_US, PDF-Formular, Seiten ordnen, Berührungstest, fünf von fünf Monitorwechseln nach 2 bis 3 s.
+- Nicht bestanden: Ohne Monitor blieb der Selbsttest bei „Web-App“ stehen und wurde nicht fertig. Mit Monitor begann der Download nicht. „Entwurf“ scheiterte am Test, er las die Datei mitten im Tippen.
+- **Korrektur:** Die langen Pausen (142, 48, 78 und jetzt 28 s) schrieb ich bisher einem stehenden Mac zu. Sie traten in vier Läufen aber immer im selben Test auf, beim Laden der Web-App. Das spricht gegen Zufall, die Ursache ist offen. Sie kann in der App liegen.
+- Konsequenz: Der nächste Lauf hält getrennt fest, ob der Mac, die ganze App oder nur die Oberfläche stand, dazu Speicher, Anfragen am Testserver und die Zahl nicht freigegebener Webseiten.
