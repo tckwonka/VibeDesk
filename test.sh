@@ -50,12 +50,18 @@ rechner() { # zeigt Luecken ueber 6 s und den schlimmsten Stand
   awk -v OFS=" " '{split($1,t,":"); n=t[1]*3600+t[2]*60+t[3]; if (l && n-l>6) print "INFO Mac stand " n-l " s vor " $1; l=n}' "$OUT/rechner.log"
   echo "INFO Mac zuletzt: $(tail -1 "$OUT/rechner.log")"
 }
+beruehrung() {
+  xcrun simctl uninstall "$UDID" $ID # frischer Zustand fuer den Beruehrungstest
+  xcodebuild -project VibeDesk.xcodeproj -scheme VibeDesk -configuration Debug -destination "id=$UDID" -derivedDataPath "$DD" SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG $FLAGS" ARCHS=arm64 test-without-building -resultBundlePath "$OUT/ui.xcresult" > "$OUT/ui.log" 2>&1 \
+    && echo "PASS Beruehrung und Bildschirmtastatur" || { echo "FAIL Beruehrung und Bildschirmtastatur"; grep -E "error:" "$OUT/ui.log" | head; RC=1; }
+  xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/ui-bilder" >/dev/null 2>&1; rm -rf "$OUT/ui.xcresult"
+}
 stand() { grep -a "DESKTEST LAGE" "$OUT/selbsttest-monitor.log" | tail -1 | tr -d '\r'; }
 # Nach dem Start des Simulators ist der Mac minutenlang ueberlastet und steht zeitweise. Erst danach sagen die Messungen etwas aus.
 ruhe() { for _ in $(seq 120); do L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$L" -lt 25 ] && break; sleep 2; done; echo "INFO Last vor dem Test: $L"; }
 ruhe; selftest iphone; rechner; shot iphone internal
 xcrun simctl terminate "$UDID" $ID; sleep 2
-[ -n "$FLAGS" ] || { echo "SKIPPED Monitor und Beruehrung: nur mit Xcode 27"; exit $RC; } # aeltere Simulatoren schalten keinen Monitor
+[ -n "$FLAGS" ] || { beruehrung; echo "SKIPPED Monitor: nur mit Xcode 27"; exit $RC; } # aeltere Simulatoren schalten keinen Monitor
 screen power on; screen geometry 1920x1080; sleep 20 # der erste Monitor braucht im Simulator am laengsten
 selftest monitor; rechner; shot monitor external; shot monitor-iphone internal
 [[ "$(stand)" == *Monitor* ]] && echo "PASS Monitor zeigt den Desktop" || { [[ "$(stand)" == *"Bildschirme 1 "* ]] && echo "BLOCKED Start mit Monitor: Der Simulator meldet der App keinen" || echo "FAIL Monitor: $(stand)"; RC=1; }
@@ -85,8 +91,5 @@ N=1; for _ in $(seq 360); do
   grep -qa "DESKTEST FERTIG" "$LOG" && break; sleep 1
 done
 grep -a "DESKTEST SEITE" "$LOG"
-screen power off; xcrun simctl uninstall "$UDID" $ID # frischer Zustand fuer den Beruehrungstest
-xcodebuild -project VibeDesk.xcodeproj -scheme VibeDesk -configuration Debug -destination "id=$UDID" -derivedDataPath "$DD" SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG $FLAGS" ARCHS=arm64 test-without-building -resultBundlePath "$OUT/ui.xcresult" > "$OUT/ui.log" 2>&1 \
-  && echo "PASS Beruehrung und Bildschirmtastatur" || { echo "FAIL Beruehrung und Bildschirmtastatur"; grep -E "error:" "$OUT/ui.log" | head; RC=1; }
-xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/ui-bilder" >/dev/null 2>&1; rm -rf "$OUT/ui.xcresult"
+screen power off; beruehrung
 exit $RC
