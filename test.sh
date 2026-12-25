@@ -51,7 +51,9 @@ rechner() { # zeigt Luecken ueber 6 s und den schlimmsten Stand
   echo "INFO Mac zuletzt: $(tail -1 "$OUT/rechner.log")"
 }
 stand() { grep -a "DESKTEST LAGE" "$OUT/selbsttest-monitor.log" | tail -1 | tr -d '\r'; }
-selftest iphone; rechner; shot iphone internal
+# Nach dem Start des Simulators ist der Mac minutenlang ueberlastet und steht zeitweise. Erst danach sagen die Messungen etwas aus.
+ruhe() { for _ in $(seq 120); do L=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$L" -lt 25 ] && break; sleep 2; done; echo "INFO Last vor dem Test: $L"; }
+ruhe; selftest iphone; rechner; shot iphone internal
 xcrun simctl terminate "$UDID" $ID; sleep 2
 [ -n "$FLAGS" ] || { echo "SKIPPED Monitor und Beruehrung: nur mit Xcode 27"; exit $RC; } # aeltere Simulatoren schalten keinen Monitor
 screen power on; screen geometry 1920x1080; sleep 20 # der erste Monitor braucht im Simulator am laengsten

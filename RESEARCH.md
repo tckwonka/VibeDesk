@@ -124,3 +124,10 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Nicht bestanden: Ohne Monitor blieb der Selbsttest bei „Web-App“ stehen und wurde nicht fertig. Mit Monitor begann der Download nicht. „Entwurf“ scheiterte am Test, er las die Datei mitten im Tippen.
 - **Korrektur:** Die langen Pausen (142, 48, 78 und jetzt 28 s) schrieb ich bisher einem stehenden Mac zu. Sie traten in vier Läufen aber immer im selben Test auf, beim Laden der Web-App. Das spricht gegen Zufall, die Ursache ist offen. Sie kann in der App liegen.
 - Konsequenz: Der nächste Lauf hält getrennt fest, ob der Mac, die ganze App oder nur die Oberfläche stand, dazu Speicher, Anfragen am Testserver und die Zahl nicht freigegebener Webseiten.
+
+## 25.12.2026 · Lauf unter iOS 26, Pausen eingegrenzt
+
+- Lauf [51783022442](https://github.com/tckwonka/VibeDesk/actions/runs/51783022442) auf macos-26, iOS 26.5 im Simulator, ohne Monitor: **success**, 36 von 36. Download nach 0,7 s, Web-App nach 1,2 s, keine Pause. Drei Anläufe mit xcode-27 am selben Tag bekamen keinen Mac.
+- Messung: Der Mac hatte im Test eine Last um 447 und stand dreimal 8 bis 13 s, auch für ein Hilfsprogramm außerhalb der App. Geschlossene Webseiten bleiben nicht im Speicher, übrig war eine.
+- Einordnung: Stehende Macs gibt es also. Warum die langen Pausen unter iOS 27 immer im selben Test lagen, ist damit nicht erklärt. Offen bleibt auch der dort nicht begonnene Download.
+- Konsequenz: `test.sh` wartet jetzt, bis die Last gesunken ist. Der nächste Lauf mit xcode-27 trägt dieselben Messungen.
