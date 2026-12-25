@@ -19,7 +19,7 @@ Kein macOS und kein Nachbau davon. Andere iPhone-Apps kann iOS in den Fenstern n
 | Vier Schreibtische | Menü „Schreibtisch“ | ⌃← ⌃→, mit ⇧ kommt das Fenster mit |
 | Alle Fenster zeigen | Menü „VibeDesk“ | ⌃↑ oder F3 |
 
-- **Schreiben:** Briefe und Berichte mit Überschriften, Listen, Tabellen, Bildern, Kopf- und Fußzeile mit Seitenzahl. Öffnet und sichert Word-Dateien (`.docx`), auch als PDF, und druckt über AirPrint.
+- **Schreiben:** Briefe und Berichte mit Überschriften, Listen, Tabellen, Bildern, Kopf- und Fußzeile mit Seitenzahl. Rechtschreibprüfung auf Deutsch und Englisch mit den Wörterbüchern von iOS. Öffnet und sichert Word-Dateien (`.docx`), auch als PDF, und druckt über AirPrint.
 - **Tabellen:** rund 100 Funktionen auf Deutsch, Ausfüllen, Sortieren, Rahmenlinien, Diagramme (Säulen, Balken, Linien, Kreis), mehrere Blätter. Öffnet und sichert Excel-Dateien (`.xlsx`) und CSV.
 - **PDF:** lesen, durchsuchen, Text markieren, beschriften, Formulare ausfüllen, mit dem Finger auf dem iPhone unterschreiben, Seiten drehen, löschen und anhängen.
 - **Dateien aus Word und Excel:** Vor dem Überschreiben fragt VibeDesk nach und bietet eine Kopie an, denn besondere Formate gehen verloren. Rechtsklick, „Nur ansehen“ zeigt das Original.

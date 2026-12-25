@@ -79,6 +79,15 @@ const web = path.join(__dirname, '..', 'Web');
     const b = await save('frame.docx'), r = await page.evaluate(async (b) => { const l = await Office.load(b); return [l.lost, Office.frame()]; }, b); assert.deepEqual(r, [[], { head: ['Muster & Co', '', '24.12.2026'], foot: ['Vertraulich', '[Seite]/[Seiten]', ''] }]);
     await button('Seite'); await item('Seitenzahl'); assert.deepEqual(await page.evaluate(() => Office.frame().foot), ['Vertraulich', '', '']);
   });
+  await t('Rechtschreibung: unterstreichen, vorschlagen, lernen', async () => {
+    const answer = async () => { await page.waitForTimeout(600); const p = posts.filter((p) => p.ask === 'spell').at(-1); posts.length = 0; if (p) await page.evaluate((w) => Office.spelled(w, w.filter((x) => /Wlet|Fehhler/.test(x))), p.words); return p?.words; };
+    await page.evaluate(() => Office.spelling(true)); await type('Hallo Wlet und noch Fehhler'); assert.deepEqual(await answer(), ['Hallo', 'Wlet', 'und', 'noch', 'Fehhler']);
+    assert.deepEqual(await page.evaluate(() => Office.wrong()), ['Wlet']); await type(' A4 USB'); await page.waitForTimeout(600); assert.deepEqual(await page.evaluate(() => Office.wrong()), ['Wlet', 'Fehhler']);
+    assert.equal(await html(), '<p>Hallo Wlet und noch Fehhler A4 USB</p>'); if (process.env.OUT) await page.screenshot({ path: path.join(process.env.OUT, 'spell.png'), clip: { x: 150, y: 50, width: 800, height: 160 } });
+    const b = await page.evaluate(() => { const r = [...CSS.highlights.get('spell')][0].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await page.evaluate(([x, y]) => doc.dispatchEvent(new MouseEvent('contextmenu', { clientX: x, clientY: y, bubbles: true, cancelable: true })), b);
+    assert(posts.some((p) => p.menu && p.text === 'Wlet')); await page.evaluate(() => Office.replaceWord('Welt')); assert.match(await text(), /^Hallo Welt und/); await page.evaluate(() => Office.learned('Fehhler')); assert.deepEqual(await page.evaluate(() => Office.wrong()), []);
+    await button('Rückgängig'); assert.match(await text(), /^Hallo Wlet/); await page.evaluate(() => Office.spelling(false)); assert.equal(await page.evaluate(() => CSS.highlights.has('spell')), false);
+  });
   await t('Beschaedigte und falsche Dateien', async () => {
     for (const b of ['AAAA', Buffer.from('PK\x05\x06' + '\0'.repeat(18), 'latin1').toString('base64')]) assert(await page.evaluate((b) => Office.load(b).then(() => false, (e) => e.message.length > 5), b));
   });

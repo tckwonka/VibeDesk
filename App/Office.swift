@@ -80,7 +80,7 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
         } catch { failed(u, error) }
     }
     private var isCSV: Bool { url.map { ["csv", "tsv"].contains($0.pathExtension.lowercased()) } ?? false }
-    private func ready() { isReady = true; note.isHidden = true; if desktop?.front === self { surface.isActive = true; call("Office.focus()") } }
+    private func ready() { isReady = true; note.isHidden = true; if kind == .writer { call("Office.spelling(on)", ["on": Prefs.checksSpelling]) }; if desktop?.front === self { surface.isActive = true; call("Office.focus()") } }
     private func failed(_ u: URL, _ e: Error) {
         let name = url?.lastPathComponent ?? "Entwurf"
         // Die Datei bleibt, wie sie ist. Ein leeres Fenster unter ihrem Namen koennte sie ueberschreiben.
@@ -99,8 +99,8 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
         guard let b = m.body as? [String: Any] else { return }
         if b["dirty"] != nil { changes += 1; isDirty = true; planDraft() }
         if let s = b["say"] as? String { desktop?.say(s) }
-        if b["menu"] != nil { showMenu() }
         let text = b["text"] as? String ?? ""
+        if b["menu"] != nil { showMenu(wrong: kind == .writer ? text : "") }
         switch b["ask"] as? String {
         case "image": pickImage()
         case "link": desktop?.ask("Link", "Leer lassen, um einen Link zu entfernen.", field: "https://", buttons: ["Abbrechen", "Einfügen"]) { [weak self] i, s in if i == 1 { self?.call("Office.link(s)", ["s": s == "https://" ? "" : s]) } }
@@ -108,6 +108,9 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
         case "head", "foot":
             let k = b["ask"] as? String ?? "", name = k == "head" ? "Kopfzeile" : "Fußzeile"
             desktop?.ask(name, "Ein | trennt links, Mitte und rechts. [Seite] und [Seiten] werden zu Zahlen.", field: text, buttons: ["Abbrechen", "Übernehmen"]) { [weak self] i, s in if i == 1 { self?.call("Office.setFrame(k, s)", ["k": k, "s": s]) } }
+        case "spell":
+            let words = b["words"] as? [String] ?? []
+            call("Office.spelled(w, b)", ["w": words, "b": words.filter { !Self.isSpelled($0) }])
         case "chart": desktop?.ask("Titel des Diagramms", field: text, buttons: ["Abbrechen", "Übernehmen"]) { [weak self] i, s in if i == 1 { self?.call("Office.chartTitle(s)", ["s": s]) } }
         case "rename": desktop?.ask("Blatt umbenennen", field: text, buttons: ["Abbrechen", "Umbenennen"]) { [weak self] i, s in if i == 1 { self?.call("Office.rename(s)", ["s": s]) } }
         default: break
@@ -120,9 +123,33 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
             self.call("Office.picture(n, t, b)", ["n": u.lastPathComponent, "t": FileStore.mime(u), "b": d.base64EncodedString()])
         }
     }
-    private func showMenu() {
+    // MARK: Rechtschreibung
+
+    private static let checker = UITextChecker()
+    /// Deutsch und Englisch, soweit iOS die Woerterbuecher hat
+    static let languages: [String] = ["de", "en"].compactMap { l in
+        let all = UITextChecker.availableLanguages.filter { $0.hasPrefix(l) }
+        return all.first { $0 == Locale.current.identifier } ?? all.first { ["de_DE", "en_US"].contains($0) } ?? all.first
+    }
+    static func isSpelled(_ w: String) -> Bool {
+        let r = NSRange(location: 0, length: (w as NSString).length)
+        return languages.isEmpty || languages.contains { checker.rangeOfMisspelledWord(in: w, range: r, startingAt: 0, wrap: false, language: $0).location == NSNotFound }
+    }
+    private static func guesses(_ w: String) -> [String] {
+        let r = NSRange(location: 0, length: (w as NSString).length)
+        var seen = Set<String>()
+        return Array(languages.flatMap { (checker.guesses(forWordRange: r, in: w, language: $0) ?? []).prefix(4) }.filter { seen.insert($0).inserted }.prefix(5))
+    }
+    private func showMenu(wrong: String) {
         guard let desktop else { return }
         var m = [MenuItem(title: "Ausschneiden", shortcut: "⌘X") { [weak self] in self?.copy(cut: true) }, MenuItem(title: "Kopieren", shortcut: "⌘C") { [weak self] in self?.copy(cut: false) }, MenuItem(title: "Einfügen", shortcut: "⌘V") { [weak self] in self?.paste() }]
+        if !wrong.isEmpty {
+            let g = Self.guesses(wrong)
+            var top = g.map { s in MenuItem(title: s) { [weak self] in self?.call("Office.replaceWord(s)", ["s": s]) } }
+            if g.isEmpty { top.append(MenuItem(title: "Kein Vorschlag", isEnabled: false) {}) }
+            top.append(MenuItem(title: "„\(wrong)“ lernen") { [weak self] in UITextChecker.learnWord(wrong); self?.call("Office.learned(w)", ["w": wrong]) })
+            m = top + [.separator] + m
+        }
         if kind == .sheet { m.append(.separator); for (t, a) in [("Zeile darüber einfügen", "insRow"), ("Spalte links einfügen", "insCol"), ("Zeilen löschen", "delRow"), ("Spalten löschen", "delCol")] { m.append(command(t, a)) } }
         desktop.showMenu(m, at: desktop.pointer)
     }
@@ -276,7 +303,9 @@ final class OfficeContent: DeskContent, WKNavigationDelegate, WKScriptMessageHan
             MenuItem(title: "Originalgröße", shortcut: "⌘0") { [weak self] in self?.zoom(0) },
         ]
         var all: [(title: String, items: [MenuItem])] = [("Datei", file), ("Bearbeiten", edit)]
-        if kind == .writer { all.append(("Seite", [command("Seitenumbruch", "break", "⌘↩"), .separator, command("Kopfzeile …", "head"), command("Fußzeile …", "foot"), command("Seitenzahl ein oder aus", "pageNumber")])) }
+        if kind == .writer { all.append(("Seite", [MenuItem(title: "Rechtschreibung prüfen", isOn: Prefs.checksSpelling) { [weak self] in
+            Prefs.checksSpelling.toggle(); self?.desktop?.contents(OfficeContent.self).filter { $0.kind == .writer }.forEach { $0.call("Office.spelling(on)", ["on": Prefs.checksSpelling]) }
+        }, .separator, command("Seitenumbruch", "break", "⌘↩"), .separator, command("Kopfzeile …", "head"), command("Fußzeile …", "foot"), command("Seitenzahl ein oder aus", "pageNumber")])) }
         if kind == .sheet {
             let table: [MenuItem] = [
                 command("Neues Blatt", "addSheet"), MenuItem(title: "Blatt löschen") { [weak self] in self?.call("Office.removeSheet()") }, .separator,

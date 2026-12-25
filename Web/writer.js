@@ -122,7 +122,11 @@ doc.addEventListener('keydown', (e) => {
   }
 });
 
-doc.addEventListener('contextmenu', (e) => { e.preventDefault(); Office.post({ menu: true }); });
+doc.addEventListener('contextmenu', (e) => {
+  e.preventDefault(); const r = wrong.find((r) => [...r.getClientRects()].some((b) => e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom));
+  if (r) { const s = getSelection(); s.removeAllRanges(); s.addRange(r.cloneRange()); last = r.cloneRange(); }
+  Office.post({ menu: true, text: r ? plain(String(r)) : '' });
+});
 
 // Suchen und ersetzen
 function search(open) {
@@ -131,19 +135,43 @@ function search(open) {
   const s = String(getSelection()); if (s && !s.includes('\n') && doc.contains(getSelection().anchorNode)) $('what').value = s;
   $('what').focus(); $('what').select();
 }
-/// Alle Treffer als Bereiche, auch ueber Formatgrenzen hinweg, aber nicht ueber Absaetze.
-function hits(q) {
-  const out = [], needle = q.toLowerCase(); if (!needle) return out;
+/// Ruft `f` fuer jeden Absatz mit seinem Text und einer Funktion auf, die daraus Bereiche macht. Formatgrenzen stoeren dabei nicht.
+function eachBlock(f) {
   const w = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT); let group = [], block = null;
   const flush = () => {
-    const text = group.map((n) => n.data).join('').toLowerCase();
-    const at = (i, end) => { for (const n of group) { if (i < n.length || (end && i === n.length)) return [n, i]; i -= n.length; } return null; };
-    for (let i = text.indexOf(needle); i >= 0; i = text.indexOf(needle, i + needle.length)) { const a = at(i), b = at(i + needle.length, true); if (a && b) { const r = document.createRange(); r.setStart(...a); r.setEnd(...b); out.push(r); } }
-    group = [];
+    if (!group.length) return; const nodes = group; group = [];
+    const at = (i, end) => { for (const n of nodes) { if (i < n.length || (end && i === n.length)) return [n, i]; i -= n.length; } return null; };
+    f(nodes.map((n) => n.data).join(''), (i, j) => { const a = at(i), b = at(j, true); if (!a || !b) return null; const r = document.createRange(); r.setStart(...a); r.setEnd(...b); return r; });
   };
   for (let n = w.nextNode(); n; n = w.nextNode()) { const b = n.parentElement.closest('p,div,h1,h2,h3,li,td,th'); if (b !== block) { flush(); block = b; } group.push(n); }
-  flush(); return out;
+  flush();
 }
+/// Alle Treffer als Bereiche
+function hits(q) {
+  const out = [], needle = q.toLowerCase(); if (!needle) return out;
+  eachBlock((s, range) => { const text = s.toLowerCase(); for (let i = text.indexOf(needle); i >= 0; i = text.indexOf(needle, i + needle.length)) { const r = range(i, i + needle.length); if (r) out.push(r); } });
+  return out;
+}
+
+// Rechtschreibung: Die Seite sammelt Woerter, iOS prueft sie, die Seite unterstreicht. Der Text selbst bleibt unberuehrt.
+const known = new Map(); let spelling = false, asked = false, spellTimer = 0, wrong = [];
+const WORD = /\p{L}[\p{L}\p{M}'’]*/gu, plain = (w) => w.replace(/’/g, "'").replace(/'+$/, '');
+function spell() {
+  clearTimeout(spellTimer); wrong = []; if (!spelling || !window.Highlight) { window.CSS?.highlights?.delete('spell'); return; }
+  const fresh = new Set(), s = getSelection(), caret = s.isCollapsed && doc.contains(s.anchorNode) && document.hasFocus() ? s : null;
+  eachBlock((text, range) => {
+    for (const m of text.matchAll(WORD)) {
+      const w = plain(m[0]); if (w.length < 2 || w === w.toUpperCase() || /[\d_@/]/.test((text[m.index - 1] || '') + (text[m.index + m[0].length] || ''))) continue;
+      const ok = known.get(w); if (ok === undefined) { fresh.add(w); continue; } if (ok) continue;
+      const r = range(m.index, m.index + w.length); if (!r) continue;
+      if (caret && r.endContainer === caret.anchorNode && r.endOffset === caret.anchorOffset) continue; // hier wird noch getippt
+      wrong.push(r);
+    }
+  });
+  CSS.highlights.set('spell', new Highlight(...wrong));
+  if (fresh.size && !asked) { asked = true; Office.post({ ask: 'spell', words: [...fresh].slice(0, 200) }); }
+}
+const planSpell = () => { clearTimeout(spellTimer); if (spelling) spellTimer = setTimeout(spell, 500); };
 function next() {
   const all = hits($('what').value), from = last;
   $('found').textContent = all.length ? `${all.length} Treffer` : 'Nichts gefunden';
@@ -179,16 +207,20 @@ function refresh() {
   });
 }
 function count() { clearTimeout(countTimer); countTimer = setTimeout(() => { const t = doc.innerText; $('count').textContent = `${(t.match(/\S+/g) || []).length} Wörter, ${t.replace(/\n/g, '').length} Zeichen`; }, 400); }
-document.addEventListener('selectionchange', () => { const s = getSelection(); if (s.rangeCount && doc.contains(s.anchorNode)) last = s.getRangeAt(0).cloneRange(); refresh(); });
-doc.addEventListener('input', () => { if (!doc.firstElementChild) run('formatBlock', 'p'); Office.touched(); count(); });
+document.addEventListener('selectionchange', () => { const s = getSelection(); if (s.rangeCount && doc.contains(s.anchorNode)) last = s.getRangeAt(0).cloneRange(); refresh(); planSpell(); });
+doc.addEventListener('input', () => { if (!doc.firstElementChild) run('formatBlock', 'p'); Office.touched(); count(); planSpell(); });
 
 Object.assign(Office, {
   async load(b64) {
     const { content, lost, own, head, foot } = await Docx.read(Office.fromBase64(b64)); setFrame('head', head || EMPTY); setFrame('foot', foot || EMPTY);
     doc.replaceChildren(content); if (!doc.childNodes.length) doc.innerHTML = '<p><br></p>';
-    Office.saved(); caretIn(doc.firstElementChild); count(); return { lost, own };
+    Office.saved(); caretIn(doc.firstElementChild); count(); planSpell(); return { lost, own };
   },
   async save() { return Office.toBase64(await Docx.write(doc, frame)); },
+  spelling(on) { spelling = on; asked = false; spell(); },
+  spelled(words, bad) { asked = false; const b = new Set(bad); for (const w of words) known.set(w, !b.has(w)); spell(); },
+  learned(w) { known.set(w, true); spell(); },
+  wrong: () => wrong.map(String), replaceWord(w) { back(); put(w); spell(); },
   frame: () => frame, setFrame(k, s) { setFrame(k, frameFrom(k, s)); Office.touched(); back(); },
   text: () => doc.innerText,
   link(u) { back(); u = u.trim(); if (!u) { run('unlink'); return; } if (!/^[a-z]+:/i.test(u)) u = (/^[^\s/]+@[^\s/]+$/.test(u) ? 'mailto:' : 'https://') + u; if (!Docx.safeLink(u)) return; if (getSelection().isCollapsed) run('insertHTML', `<a href="${Office.esc(u)}">${Office.esc(u)}</a>`); else run('createLink', u); },

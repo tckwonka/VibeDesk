@@ -53,6 +53,7 @@ enum Prefs {
     static var history: [[String]] { get { (d.array(forKey: "history") as? [[String]] ?? []).filter { $0.count == 2 } } set { d.set(Array(newValue.prefix(400)), forKey: "history") } }
     /// Webseiten im Dock: Adresse, Name
     static var webApps: [[String]] { get { (d.array(forKey: "webApps") as? [[String]] ?? []).filter { $0.count == 2 } } set { d.set(newValue, forKey: "webApps") } }
+    static var checksSpelling: Bool { get { d.object(forKey: "spelling") as? Bool ?? true } set { d.set(newValue, forKey: "spelling") } }
     static var blocksAds: Bool { get { d.object(forKey: "blocksAds") as? Bool ?? true } set { d.set(newValue, forKey: "blocksAds") } }
     static var folders: [Data] { get { d.array(forKey: "folders") as? [Data] ?? [] } set { d.set(newValue, forKey: "folders") } }
 }

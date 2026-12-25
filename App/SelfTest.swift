@@ -320,6 +320,13 @@ import PDFKit
             let t = data.flatMap { PDFDocument(data: $0) }?.string ?? ""; if !t.contains("6,50") { throw Miss(s: "PDF: \(t.prefix(80))") }
             d.requestClose(d.stack.front!.id)
         }
+        await check("Schreiben: Rechtschreibung") {
+            log("INFO Wörterbücher \(OfficeContent.languages)")
+            if OfficeContent.languages.isEmpty { throw Miss(s: "keine Wörterbücher") }
+            let o = try await office(.writer); type("Hello Wxelqt world"); key("Enter"); await wait(2)
+            try same(await ask(o, "Office.wrong().join()"), "Wxelqt", "unterstrichen")
+            for w in d.stack.windows where w.app == "writer" { d.raise(w.id); d.requestClose(w.id); await wait(0.1); guard let b = find("Verwerfen") else { throw Miss(s: "Knopf Verwerfen fehlt") }; await click(b.convert(CGPoint(x: b.bounds.midX, y: b.bounds.midY), to: d)); await wait(0.2) }
+        }
         await check("Schreiben: Entwurf übersteht das Beenden") {
             let o = try await office(.writer); type("ungesichert"); try await until("Entwurf", 15) { o.payload["draft"].map { FileManager.default.fileExists(atPath: FileStore.drafts.appendingPathComponent($0).path) } ?? false }
             let p = o.payload, copy = FileStore.drafts.appendingPathComponent("probe"); try? FileManager.default.removeItem(at: copy); try FileManager.default.copyItem(at: FileStore.drafts.appendingPathComponent(p["draft"]!), to: copy)

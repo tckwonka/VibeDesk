@@ -9,6 +9,7 @@
 #doc table { border-collapse: collapse; margin: 0 0 10px; width: 100%; table-layout: fixed; } #doc td { border: 1px solid #888; padding: 4px 7px; vertical-align: top; } #doc td p { margin: 0; }
 #doc img { max-width: 100%; height: auto; } #doc img.sel { outline: 2px solid #0b6e69; } #doc a { color: #0563c1; }
 #doc hr { border: 0; border-top: 1px dashed #999; margin: 14px 0; break-after: page; height: 0; }
+::highlight(spell) { text-decoration: underline wavy #d93025; }
 #find { display: none; align-items: center; gap: 6px; padding: 5px 10px; background: var(--bar); border-bottom: 1px solid var(--line); } #find.open { display: flex; } #find input { width: 200px; } #find button { font: inherit; color: inherit; background: var(--hot); border: 0; border-radius: 6px; height: 28px; padding: 0 10px; }
 @page { size: A4; margin: 0; }
 @media print { html, body { display: block; height: auto; overflow: visible; background: #fff; } #bar, #find, #status { display: none !important; } #desk { overflow: visible; padding: 0; } #paper { width: auto; } .frame { display: none; } #doc { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; zoom: .9375; } #doc hr { border: 0; margin: 0; } #doc tr, #doc img { break-inside: avoid; } #doc h1, #doc h2, #doc h3 { break-after: avoid; } }

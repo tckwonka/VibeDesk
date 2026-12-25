@@ -111,3 +111,9 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Eine Zeile mit drei Teilen (links, Mitte, rechts), dazu `[Seite]` und `[Seiten]`. In Word-Dateien stehen dafür echte Felder. Strg+Enter setzt einen Seitenumbruch.
 - Eigener Test, lokal: 15 von 15 in Chromium und in WebKit. LibreOffice zeigt „1/2“ und „2/2“ auf den richtigen Seiten. Eine mit python-docx erzeugte Datei mit Seitenzahlfeld wird gelesen. Microsoft Word ist nicht geprüft.
 - Das PDF der App zeichnet die Zeilen selbst. Der Selbsttest dafür ist auf dem Mac noch nicht gelaufen.
+
+## 25.12.2026 · Rechtschreibprüfung
+
+- Die Seite sammelt Wörter, `UITextChecker` von iOS prüft sie auf dem Gerät, die Seite unterstreicht mit der CSS Custom Highlight API. Der Text im Dokument bleibt dabei unverändert, nichts geht ins Netz.
+- Eigener Test, lokal: 16 von 16 in Chromium und in WebKit, dort mit nachgestelltem Prüfer. Den echten Prüfer testet erst der Mac-Lauf. Welche Wörterbücher ein iPhone mitbringt, ist nicht gemessen.
+- Der Lauf vom 25.12., 4 Uhr, bekam keinen Mac.
