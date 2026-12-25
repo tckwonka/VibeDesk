@@ -139,3 +139,5 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Konsequenz: Das Feld füllt jetzt den Bildschirm. Der Test misst die Breite der Striche und muss bei abgebrochenen scheitern. Auf dem Mac noch nicht gelaufen.
 - Dazu: Hinweise erscheinen unten rechts statt über den Fensterknöpfen und verschwinden, sobald die Unterschrift sitzt.
 - Auf dem emulierten iPhone (vphone) startet die IPA dieses Laufs und bleibt nach 30 s vorn. Bedient wurde sie dort nicht.
+- Nachtest, Lauf [51845957932](https://github.com/tckwonka/VibeDesk/actions/runs/51845957932), Commit 9ff3e31, macos-26 mit iOS 26.5, ohne Monitor: **success**, 36 von 36. Der Berührungstest misst jetzt mindestens 44 und 25 % Breite für die beiden Striche und besteht. Unter iOS 27 steht der Nachtest aus, ein Lauf mit xcode-27 bekam auch um 21 Uhr keinen Mac.
+- In diesem Lauf stand der Mac bis zu 42 s, bevor die Tests begannen. Seit `test.sh` darauf wartet, gab es unter iOS 26 keine Pause im Test.
