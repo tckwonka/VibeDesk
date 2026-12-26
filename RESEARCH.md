@@ -148,3 +148,5 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Der Lauf endet mit **failure**, weil der Simulator der App beim Start mit angestecktem Monitor keinen meldete (BLOCKED). Der zweite Durchgang lief dadurch auch auf dem iPhone-Bildschirm. Die volle Bedienung auf dem Monitor ist für diesen Stand nicht belegt, zuletzt war sie es in Lauf 51755591969 mit 35 von 36.
 - Download (3 s) und Web-App (1 s) ohne Pause. Gleichzeitig stand der ganze Mac nachweislich zwölfmal für 7 bis 54 s. Ein stehender Mac ist damit wieder die wahrscheinlichere Erklärung der früheren Pausen, bewiesen ist sie für jene Läufe nicht.
 - Konsequenz: `test.sh` steckt den Monitor beim Start ein zweites Mal an, wenn die App ihn nicht sieht.
+
+- Prüfung am PC: Beide Striche der Unterschrift sind im Bild vollständig, alle fünf Monitorbilder zeigen den Desktop. Die IPA startet auf dem emulierten iPhone und bleibt 30 s vorn. Der Start mit schon angestecktem Monitor und das echte iPhone bleiben offen.

@@ -1,6 +1,6 @@
 # VibeDesk auf dem echten iPhone testen
 
-Bisher lief VibeDesk nur im Simulator und auf einem emulierten iPhone. Jede Zeile nennt, was passieren soll. Bitte aufschreiben, was abweicht.
+Bisher lief VibeDesk nur im Simulator und auf einem emulierten iPhone. Jede Zeile nennt, was passieren soll. Bitte aufschreiben, was abweicht. Zum Anfang reichen Nr. 1, 3, 6, 8 und 11.
 
 ## Installieren mit kostenloser Apple-ID
 
@@ -25,7 +25,7 @@ Rückweg: App löschen. Damit sind auch ihre Dateien weg, vorher in „Dateien�
 | 1 | App ohne Monitor öffnen | Desktop mit Dock in wenigen Sekunden |
 | 2 | „Texte“ öffnen, `äöüß @€` tippen, ⌘S, App ganz schließen und neu öffnen | Datei und Fenster sind wieder da |
 | 3 | Monitor an USB-C anstecken, App offen | Monitor zeigt den Desktop, iPhone wird Trackpad |
-| 4 | Monitor schon vor dem Start angesteckt | wie 3 |
+| 4 | Erst nach Nr. 3: App schließen, Monitor angesteckt lassen, App öffnen | wie 3. Im Simulator nicht belegt, dort meldete iOS der App den Monitor nicht |
 | 5 | Fünfmal ab- und anstecken | jedes Mal dieselben Fenster |
 | 6 | Mit Monitor auf dem iPhone eine andere App öffnen | Offen: bleibt der Desktop stehen, oder spiegelt der Monitor das iPhone? Danach zurück in VibeDesk: Fenster unverändert |
 | 7 | Tastatur anschließen: tippen, ⌃Leertaste, ⌥Tab, ⌃← ⌃→ | Text, Suche, Fensterwechsel, Schreibtischwechsel |
