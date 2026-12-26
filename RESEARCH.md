@@ -141,3 +141,10 @@ VibeDesk entstand im Repository [Vibe-IOSX](https://github.com/tckwonka/Vibe-IOS
 - Auf dem emulierten iPhone (vphone) startet die IPA dieses Laufs und bleibt nach 30 s vorn. Bedient wurde sie dort nicht.
 - Nachtest, Lauf [51845957932](https://github.com/tckwonka/VibeDesk/actions/runs/51845957932), Commit 9ff3e31, macos-26 mit iOS 26.5, ohne Monitor: **success**, 36 von 36. Der Berührungstest misst jetzt mindestens 44 und 25 % Breite für die beiden Striche und besteht. Unter iOS 27 steht der Nachtest aus, ein Lauf mit xcode-27 bekam auch um 21 Uhr keinen Mac.
 - In diesem Lauf stand der Mac bis zu 42 s, bevor die Tests begannen. Seit `test.sh` darauf wartet, gab es unter iOS 26 keine Pause im Test.
+
+## 26.12.2026 · Lauf unter iOS 27 mit korrigierter Unterschrift
+
+- Lauf [51922049445](https://github.com/tckwonka/VibeDesk/actions/runs/51922049445), macos-Label xcode-27, iPhone 18 Pro iOS 27.2 im Simulator. Bedienung 36 von 36, zweimal hintereinander. Fünf von fünf Monitorwechseln nach je 2 s. Berührungstest mit gemessenen Strichen bestanden. IPA SHA-256 `ab520821bac9ab386e06b34ffc6adf2c041a8f517f7145314b32ce6ea49e85a9`.
+- Der Lauf endet mit **failure**, weil der Simulator der App beim Start mit angestecktem Monitor keinen meldete (BLOCKED). Der zweite Durchgang lief dadurch auch auf dem iPhone-Bildschirm. Die volle Bedienung auf dem Monitor ist für diesen Stand nicht belegt, zuletzt war sie es in Lauf 51755591969 mit 35 von 36.
+- Download (3 s) und Web-App (1 s) ohne Pause. Gleichzeitig stand der ganze Mac nachweislich zwölfmal für 7 bis 54 s. Ein stehender Mac ist damit wieder die wahrscheinlichere Erklärung der früheren Pausen, bewiesen ist sie für jene Läufe nicht.
+- Konsequenz: `test.sh` steckt den Monitor beim Start ein zweites Mal an, wenn die App ihn nicht sieht.

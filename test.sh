@@ -63,7 +63,10 @@ ruhe; selftest iphone; rechner; shot iphone internal
 xcrun simctl terminate "$UDID" $ID; sleep 2
 [ -n "$FLAGS" ] || { beruehrung; echo "SKIPPED Monitor: nur mit Xcode 27"; exit $RC; } # aeltere Simulatoren schalten keinen Monitor
 screen power on; screen geometry 1920x1080; sleep 20 # der erste Monitor braucht im Simulator am laengsten
-selftest monitor; rechner; shot monitor external; shot monitor-iphone internal
+selftest monitor
+# Meldet der Simulator der App beim Start keinen Monitor, lief der Test auf dem iPhone-Bildschirm. Einmal neu anstecken
+grep -qa "INFO Bildschirm iPhone" "$OUT/selbsttest-monitor.log" && { echo "INFO Kein Monitor beim Start, zweiter Versuch"; xcrun simctl terminate "$UDID" $ID; screen power off; sleep 5; screen power on; screen geometry 1920x1080; sleep 20; selftest monitor; }
+rechner; shot monitor external; shot monitor-iphone internal
 [[ "$(stand)" == *Monitor* ]] && echo "PASS Monitor zeigt den Desktop" || { [[ "$(stand)" == *"Bildschirme 1 "* ]] && echo "BLOCKED Start mit Monitor: Der Simulator meldet der App keinen" || echo "FAIL Monitor: $(stand)"; RC=1; }
 WINDOWS=$(stand | sed 's/.*Fenster \([0-9]*\).*/\1/')
 # Wartet bis zu 30 s, dass die App den gewuenschten Bildschirm und alle Fenster meldet
